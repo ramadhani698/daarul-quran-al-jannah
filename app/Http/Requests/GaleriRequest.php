@@ -4,6 +4,7 @@ namespace App\Http\Requests;
 
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
+use App\Constants\StorageConstants;
 
 class GaleriRequest extends FormRequest
 {
@@ -34,8 +35,8 @@ class GaleriRequest extends FormRequest
             'foto'      => [
                 $isUpdate ? 'nullable' : 'required',
                 'image',
-                'mimes:jpg,jpeg,png,webp',
-                'max:10240',
+                'mimes:' . StorageConstants::ALLOWED_IMAGE_MIMES,
+                'max:' . StorageConstants::MAX_IMAGE_SIZE_KB,
             ],
         ];
     }
@@ -47,6 +48,21 @@ class GaleriRequest extends FormRequest
             'urutan'    => $this->urutan ?? 0,
         ]);
     }
+
+    /**
+
+
+     * Dapatkan pesan kustom untuk aturan validasi yang ditentukan.
+
+
+     *
+
+
+     * @return array<string, string>
+
+
+     */
+
 
     public function messages(): array
     {
