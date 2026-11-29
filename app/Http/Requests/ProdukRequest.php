@@ -4,6 +4,7 @@ namespace App\Http\Requests;
 
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
+use App\Constants\StorageConstants;
 
 class ProdukRequest extends FormRequest
 {
@@ -35,8 +36,8 @@ class ProdukRequest extends FormRequest
             'gambar'    => [
                 $isUpdate ? 'nullable' : 'required',
                 'image',
-                'mimes:jpg,jpeg,png,webp',
-                'max:10240',
+                'mimes:' . StorageConstants::ALLOWED_IMAGE_MIMES,
+                'max:' . StorageConstants::MAX_IMAGE_SIZE_KB,
             ],
         ];
     }
@@ -49,6 +50,21 @@ class ProdukRequest extends FormRequest
         ]);
     }
 
+    /**
+
+
+     * Dapatkan pesan kustom untuk aturan validasi yang ditentukan.
+
+
+     *
+
+
+     * @return array<string, string>
+
+
+     */
+
+
     public function messages(): array
     {
         return [
@@ -60,7 +76,7 @@ class ProdukRequest extends FormRequest
             'gambar.required'    => 'Gambar produk wajib diunggah.',
             'gambar.image'       => 'File harus berupa gambar.',
             'gambar.mimes'       => 'Format gambar harus jpg, jpeg, png, atau webp.',
-            'gambar.max'         => 'Ukuran gambar maksimal 2MB.',
+            'gambar.max'         => 'Ukuran gambar maksimal 10MB.',
         ];
     }
 }
