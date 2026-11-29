@@ -2,92 +2,128 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Constants\AlumniConstants;
+use App\Constants\PaginationConstants;
+use App\Constants\StorageConstants;
 use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
-use App\Models\Alumni;
 use App\Http\Requests\AlumniRequest;
-use Illuminate\Support\Facades\Storage;
+use App\Models\Alumni;
+use App\Services\MediaUploadService;
+use App\Traits\HandlesToggleActive;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\View\View;
 
 class AlumniController extends Controller
 {
+    use HandlesToggleActive;
+
     /**
-     * Display a listing of the resource.
+     * @param MediaUploadService $mediaUploadService
      */
-    public function index(Request $request)
+    public function __construct(
+        protected MediaUploadService $mediaUploadService
+    ) {}
+
+    /**
+     * Tampilkan daftar alumni dengan filter pencarian dan tipe (sebaran/kiprah).
+     *
+     * @param Request $request
+     * @return View
+     */
+    public function index(Request $request): View
     {
-        $query = Alumni::orderBy('tipe')->orderBy('urutan');
+        $query = Alumni::latest();
+
+        if ($request->filled('q')) {
+            $query->where(function ($q) use ($request) {
+                $q->where('nama', 'like', '%' . $request->q . '%')
+                  ->orWhere('profesi_atau_kampus', 'like', '%' . $request->q . '%');
+            });
+        }
 
         if ($request->filled('tipe')) {
             $query->where('tipe', $request->tipe);
         }
 
-        $alumnis = $query->paginate(10)->withQueryString();
+        $alumnis = $query->paginate(PaginationConstants::ADMIN_ALUMNI)->withQueryString();
 
-        return view('backend.alumni.index', compact('alumnis'));
+        $stats = [
+            'total'   => Alumni::count(),
+            'sebaran' => Alumni::where('tipe', AlumniConstants::TIPE_SEBARAN)->count(),
+            'kiprah'  => Alumni::where('tipe', AlumniConstants::TIPE_KIPRAH)->count(),
+        ];
+
+        return view('backend.alumni.index', compact('alumnis', 'stats'));
     }
 
     /**
-     * Show the form for creating a new resource.
+     * Tampilkan formulir untuk menambahkan profil alumni baru.
+     *
+     * @return View
      */
-    public function create()
+    public function create(): View
     {
         return view('backend.alumni.create');
     }
 
     /**
-     * Store a newly created resource in storage.
+     * Simpan profil alumni baru beserta upload foto ke storage publik.
+     *
+     * @param AlumniRequest $request
+     * @return RedirectResponse
      */
-    public function store(AlumniRequest $request)
+    public function store(AlumniRequest $request): RedirectResponse
     {
         $data = $request->validated();
 
-        // Handle upload foto
-        if ($request->hasFile('foto')) {
-            $data['foto'] = $request->file('foto')->store('alumni', 'public');
+        if (!isset($data['urutan']) || is_null($data['urutan'])) {
+            $data['urutan'] = (Alumni::max('urutan') ?? 0) + 1;
         }
 
-        // Checkbox is_active — jika tidak dicentang, nilainya null
+        if ($request->hasFile('foto')) {
+            $data['foto'] = $this->mediaUploadService->replace(null, $request->file('foto'), StorageConstants::PATH_ALUMNI);
+        }
+
         $data['is_active'] = $request->boolean('is_active');
 
         Alumni::create($data);
 
         return redirect()
             ->route('admin.alumni.index')
-            ->with('success', 'Alumni berhasil ditambahkan.');
+            ->with('success', flash_created('Alumni'));
     }
 
     /**
-     * Display the specified resource.
+     * Tampilkan formulir untuk memperbarui profil alumni.
+     *
+     * @param Alumni $alumni
+     * @return View
      */
-    public function show(string $id)
-    {
-        //
-    }
-
-    /**
-     * Show the form for editing the specified resource.
-     */
-    public function edit(Alumni $alumni)
+    public function edit(Alumni $alumni): View
     {
         return view('backend.alumni.edit', compact('alumni'));
     }
 
     /**
-     * Update the specified resource in storage.
+     * Perbarui data profil alumni dan ganti foto lama jika ada unggahan foto baru.
+     *
+     * @param AlumniRequest $request
+     * @param Alumni $alumni
+     * @return RedirectResponse
      */
-    public function update(AlumniRequest $request, Alumni $alumni)
+    public function update(AlumniRequest $request, Alumni $alumni): RedirectResponse
     {
         $data = $request->validated();
 
-        // Handle upload foto baru
+        if (!isset($data['urutan']) || is_null($data['urutan'])) {
+            unset($data['urutan']);
+        }
+
         if ($request->hasFile('foto')) {
-            // Hapus foto lama jika ada
-            if ($alumni->foto) {
-                Storage::disk('public')->delete($alumni->foto);
-            }
-            $data['foto'] = $request->file('foto')->store('alumni', 'public');
+            $data['foto'] = $this->mediaUploadService->replace($alumni->foto, $request->file('foto'), StorageConstants::PATH_ALUMNI);
         } else {
-            // Tetap pakai foto lama
             unset($data['foto']);
         }
 
@@ -97,49 +133,32 @@ class AlumniController extends Controller
 
         return redirect()
             ->route('admin.alumni.index')
-            ->with('success', 'Alumni berhasil diperbarui.');
+            ->with('success', flash_updated('Alumni'));
     }
 
     /**
-     * Remove the specified resource from storage.
+     * Hapus data profil alumni (berkas foto dihapus otomatis oleh MediaCleanupObserver).
+     *
+     * @param Alumni $alumni
+     * @return RedirectResponse
      */
-    public function destroy(Alumni $alumni)
+    public function destroy(Alumni $alumni): RedirectResponse
     {
-        // Hapus foto dari storage
-        if ($alumni->foto) {
-            Storage::disk('public')->delete($alumni->foto);
-        }
-
         $alumni->delete();
 
         return redirect()
             ->route('admin.alumni.index')
-            ->with('success', 'Alumni berhasil dihapus.');
+            ->with('success', flash_deleted('Alumni'));
     }
 
-    // Toggle is_active via AJAX / inline button
-    public function toggleActive(Alumni $alumni)
+    /**
+     * Ganti status aktif data alumni secara instan via AJAX.
+     *
+     * @param Alumni $alumni
+     * @return JsonResponse
+     */
+    public function toggleActive(Alumni $alumni): JsonResponse
     {
-        $alumni->update(['is_active' => !$alumni->is_active]);
-
-        return response()->json([
-            'success'   => true,
-            'is_active' => $alumni->is_active,
-        ]);
-    }
-
-    // Update urutan via SortableJS
-    public function reorder(Request $request)
-    {
-        $request->validate([
-            'urutan'   => ['required', 'array'],
-            'urutan.*' => ['integer'],
-        ]);
-
-        foreach ($request->urutan as $index => $id) {
-            Alumni::where('id', $id)->update(['urutan' => $index + 1]);
-        }
-
-        return response()->json(['success' => true]);
+        return $this->toggleActiveStatus($alumni, 'is_active');
     }
 }
