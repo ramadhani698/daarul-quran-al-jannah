@@ -3,65 +3,66 @@
 @section('title', 'Tambah ' . $label)
 
 @section('content')
-<div class="container-fluid py-4">
-
-    <div class="d-flex align-items-center justify-content-between mb-4">
+<div class="space-y-6">
+    <div class="flex flex-col gap-4 border-b border-gray-100 pb-5 sm:flex-row sm:items-center sm:justify-between">
         <div>
-            <h4 class="fw-semibold mb-0">Tambah {{ $label }}</h4>
-            <small class="text-muted">Lengkapi judul dan konten untuk bagian ini</small>
+            <h1 class="text-2xl font-bold text-gray-800">Tambah {{ $label }}</h1>
+            <p class="mt-1 text-base text-gray-500">Lengkapi judul dan konten untuk bagian ini.</p>
         </div>
-        <a href="{{ route('admin.sejarah.index') }}" class="btn btn-outline-secondary">
-            <i class="fas fa-arrow-left me-1"></i> Kembali
+        <a href="{{ route('admin.sejarah.index') }}" class="inline-flex items-center justify-center gap-2 rounded-xl border border-gray-200 px-5 py-2.5 text-base font-medium text-gray-700 transition-colors hover:bg-gray-50">
+            <x-lucide-arrow-left class="h-5 w-5" />
+            Kembali
         </a>
     </div>
 
     @if ($errors->any())
-        <div class="alert alert-danger alert-dismissible fade show" role="alert">
-            <i class="fas fa-exclamation-circle me-1"></i> Periksa kembali input yang Anda masukkan.
-            <button type="button" class="close" data-dismiss="alert" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+        <div class="flex items-start gap-3 rounded-xl border border-red-200 bg-red-50 px-5 py-4 text-base text-red-700">
+            <x-lucide-alert-circle class="mt-0.5 h-5 w-5 shrink-0" />
+            <span>Periksa kembali input yang Anda masukkan.</span>
         </div>
     @endif
 
-    <div class="card border-0 shadow-sm">
-        <div class="card-body">
-            <form action="{{ route('admin.sejarah.store') }}" method="POST">
-                @csrf
-                <input type="hidden" name="tipe" value="{{ $tipe }}">
+    <div class="rounded-2xl border border-gray-100 bg-white p-6 shadow-sm">
+        <form action="{{ route('admin.sejarah.store') }}" method="POST" class="space-y-6">
+            @csrf
+            <input type="hidden" name="tipe" value="{{ $tipe }}">
 
-                <div class="mb-3">
-                    <label class="form-label">Tipe</label>
-                    <input type="text" class="form-control" value="{{ $label }}" disabled>
-                </div>
+            <div>
+                <label class="mb-1 block text-sm font-medium text-gray-700">Tipe</label>
+                <input type="text" value="{{ $label }}" disabled
+                       class="w-full rounded-lg border border-gray-200 bg-gray-50 px-3 py-2 text-sm text-gray-500 focus:outline-none">
+            </div>
 
-                <div class="mb-3">
-                    <label for="judul" class="form-label">Judul</label>
-                    <input type="text" name="judul" id="judul"
-                           class="form-control @error('judul') is-invalid @enderror"
-                           value="{{ old('judul') }}" placeholder="Mis. {{ $label }}">
-                    @error('judul')
-                        <div class="invalid-feedback">{{ $message }}</div>
-                    @enderror
-                </div>
+            <div>
+                <label for="judul" class="mb-1 block text-sm font-medium text-gray-700">Judul</label>
+                <input type="text" name="judul" id="judul"
+                       class="w-full rounded-lg border px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:border-transparent @error('judul') border-red-300 focus:ring-red-500 @else border-gray-200 focus:ring-primary-500 @enderror"
+                       value="{{ old('judul') }}" placeholder="Mis. {{ $label }}">
+                <x-form.error name="judul" />
+            </div>
 
-                <div class="mb-3">
-                    <label for="konten" class="form-label">Konten</label>
-                    <textarea name="konten" id="konten" rows="8"
-                              class="form-control @error('konten') is-invalid @enderror">{{ old('konten') }}</textarea>
-                    @error('konten')
-                        <div class="invalid-feedback">{{ $message }}</div>
-                    @enderror
-                </div>
+            <div>
+                <label for="konten" class="mb-1 block text-sm font-medium text-gray-700">Konten</label>
+                <textarea name="konten" id="konten" rows="8"
+                          class="w-full rounded-lg border px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:border-transparent @error('konten') border-red-300 focus:ring-red-500 @else border-gray-200 focus:ring-primary-500 @enderror">{{ old('konten') }}</textarea>
+                <x-form.error name="konten" />
+            </div>
 
-                <button type="submit" class="btn btn-primary">
-                    <i class="fas fa-save me-1"></i> Simpan
+            <div class="flex flex-col gap-3 border-t border-gray-100 pt-6 sm:flex-row sm:items-center">
+                <button type="submit" class="inline-flex items-center justify-center gap-2 rounded-xl bg-primary-600 px-5 py-2.5 text-base font-medium text-white transition-colors hover:bg-primary-700">
+                    <x-lucide-save class="h-5 w-5" />
+                    Simpan
                 </button>
-            </form>
-        </div>
+                <a href="{{ route('admin.sejarah.index') }}" class="inline-flex items-center justify-center rounded-xl border border-gray-200 px-5 py-2.5 text-base font-medium text-gray-700 transition-colors hover:bg-gray-50">
+                    Batal
+                </a>
+            </div>
+        </form>
     </div>
 
-    <div class="alert alert-info mt-4 mb-0">
-        <i class="fas fa-info-circle me-1"></i>
-        Setelah data ini disimpan, Anda bisa menambahkan gambar carousel di halaman <strong>Edit</strong>.
+    <div class="flex items-start gap-3 rounded-xl border border-primary-100 bg-primary-50 px-5 py-4 text-base text-primary-700">
+        <x-lucide-info class="mt-0.5 h-5 w-5 shrink-0" />
+        <span>Setelah data ini disimpan, Anda bisa menambahkan gambar carousel di halaman <strong>Edit</strong>.</span>
     </div>
 </div>
 @endsection
