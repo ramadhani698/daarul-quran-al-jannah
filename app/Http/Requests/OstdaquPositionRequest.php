@@ -4,6 +4,7 @@ namespace App\Http\Requests;
 
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
+use App\Constants\OrganisasiConstants;
 
 class OstdaquPositionRequest extends FormRequest
 {
@@ -23,10 +24,10 @@ class OstdaquPositionRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'jabatan' => 'required|string|max:100',
-            'nama' => 'required|string|max:100',
-            'icon' => 'required|string|max:10',
-            'tipe' => 'required|in:ketua,anggota',
+            'jabatan' => 'required|string|max:500',
+            'nama' => 'required|string|max:500',
+            'icon' => 'required|string|max:50',
+            'tipe' => 'required|in:' . implode(',', OrganisasiConstants::ALL_TIPES),
             'urutan' => 'required|integer|min:0',
             'aktif' => 'boolean',
         ];
