@@ -1,111 +1,73 @@
 @csrf
-@if(isset($ostdaqu))
-    @method('PUT')
-@endif
+@if(isset($ostdaqu)) @method('PUT') @endisset
 
 @php
-    // Daftar jabatan -> icon. "Ketua OSTDAQU" ditandai khusus agar tipe otomatis "ketua".
-    $daftarJabatan = [
-        'Ketua OSTDAQU'          => ['icon' => '🕌', 'tipe' => 'ketua'],
-        'Wakil Ketua'            => ['icon' => '🤝', 'tipe' => 'anggota'],
-        'Sekretaris'             => ['icon' => '📝', 'tipe' => 'anggota'],
-        'Bendahara'              => ['icon' => '💰', 'tipe' => 'anggota'],
-        'Bagian Keamanan'        => ['icon' => '🛡️', 'tipe' => 'anggota'],
-        "Bagian Ta'mir Masjid"   => ['icon' => '🕌', 'tipe' => 'anggota'],
-        'Bagian Bahasa'          => ['icon' => '🌐', 'tipe' => 'anggota'],
-        'Bagian Kebersihan'      => ['icon' => '🧹', 'tipe' => 'anggota'],
-        'Bagian Dapur'           => ['icon' => '🍳', 'tipe' => 'anggota'],
-        'Bagian Koperasi'        => ['icon' => '🛒', 'tipe' => 'anggota'],
-        'Bagian Olahraga'        => ['icon' => '🏀', 'tipe' => 'anggota'],
-        'Bagian Maintenance'     => ['icon' => '🛠️', 'tipe' => 'anggota'],
-        'Bagian Basatino'        => ['icon' => '🌳', 'tipe' => 'anggota'],
-        'Bagian Perpustakaan'    => ['icon' => '📚', 'tipe' => 'anggota'],
-    ];
-
-    $selectedJabatan = old('jabatan', $ostdaqu->jabatan ?? '');
+$daftarJabatan = config('organisasi.jabatan', []);
+$selectedJabatan = old('jabatan', (isset($ostdaqu) ? $ostdaqu->jabatan : ''));
 @endphp
 
-<div class="form-group">
-    <label for="jabatan">Jabatan</label>
-    <select name="jabatan" id="jabatan" class="form-control @error('jabatan') is-invalid @enderror">
-        <option value="" disabled {{ $selectedJabatan === '' ? 'selected' : '' }}>-- Pilih Jabatan --</option>
-        @foreach($daftarJabatan as $namaJabatan => $data)
-            <option value="{{ $namaJabatan }}"
-                    data-icon="{{ $data['icon'] }}"
-                    data-tipe="{{ $data['tipe'] }}"
-                    {{ $selectedJabatan === $namaJabatan ? 'selected' : '' }}>
-                {{ $data['icon'] }} {{ $namaJabatan }}
-            </option>
-        @endforeach
-    </select>
-    @error('jabatan')
-        <span class="invalid-feedback">{{ $message }}</span>
-    @enderror
-</div>
+@if($errors->any())
+    <div class="bg-red-50 border border-red-200 text-red-700 p-4 rounded-xl flex items-center gap-2 text-sm mb-6">
+        <x-lucide-alert-circle class="w-4 h-4 shrink-0" />
+        Mohon periksa kembali form di bawah
+    </div>
+@endif
 
-<div class="form-group">
-    <label for="nama">Nama</label>
-    <input type="text" name="nama" id="nama"
-           class="form-control @error('nama') is-invalid @enderror"
-           value="{{ old('nama', $ostdaqu->nama ?? '') }}"
-           placeholder="Nama santri yang menjabat">
-    @error('nama')
-        <span class="invalid-feedback">{{ $message }}</span>
-    @enderror
-</div>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+    <div>
+        <label class="block text-sm font-medium text-gray-700 mb-1">Jabatan <span class="text-red-500">*</span></label>
+        <select name="jabatan" id="jabatan"
+                class="w-full px-3 py-2 border @error('jabatan') border-red-300 focus:ring-red-500 @else border-gray-200 focus:ring-primary-500 @enderror rounded-lg text-sm focus:outline-none focus:ring-2 focus:border-transparent">
+            <option value="" disabled {{ $selectedJabatan === '' ? 'selected' : '' }}>-- Pilih Jabatan --</option>
+            @foreach($daftarJabatan as $namaJabatan => $data)
+                <option value="{{ $namaJabatan }}" data-icon="{{ $data['icon'] }}" data-tipe="{{ $data['tipe'] }}"
+                        {{ $selectedJabatan === $namaJabatan ? 'selected' : '' }}>
+                    {{ $namaJabatan }} ({{ $data['icon'] }})
+                </option>
+            @endforeach
+        </select>
+        <x-form.error name="jabatan" />
+    </div>
 
-{{-- Icon dan Tipe diisi otomatis berdasarkan Jabatan yang dipilih --}}
-<input type="hidden" name="icon" id="icon" value="{{ old('icon', $ostdaqu->icon ?? '🕌') }}">
-<input type="hidden" name="tipe" id="tipe" value="{{ old('tipe', $ostdaqu->tipe ?? 'anggota') }}">
+    <div>
+        <label class="block text-sm font-medium text-gray-700 mb-1">Nama <span class="text-red-500">*</span></label>
+        <input type="text" name="nama" id="nama" value="{{ old('nama', (isset($ostdaqu) ? $ostdaqu->nama : '')) }}"
+               class="w-full px-3 py-2 border @error('nama') border-red-300 focus:ring-red-500 @else border-gray-200 focus:ring-primary-500 @enderror rounded-lg text-sm focus:outline-none focus:ring-2 focus:border-transparent"
+               placeholder="Nama santri yang menjabat">
+        <x-form.error name="nama" />
+    </div>
 
-<div class="form-group">
-    <label>Preview</label>
-    <div class="border rounded p-2 d-flex align-items-center" style="gap:8px;">
-        <span id="preview-icon" style="font-size:1.4rem;">{{ $ostdaqu->icon ?? '🕌' }}</span>
-        <span id="preview-tipe" class="badge {{ ($ostdaqu->tipe ?? 'anggota') === 'ketua' ? 'badge-warning' : 'badge-info' }}">
-            {{ ucfirst($ostdaqu->tipe ?? 'anggota') }}
-        </span>
+    <div class="flex items-center gap-3">
+        <label class="relative inline-flex items-center cursor-pointer">
+            <input type="checkbox" name="aktif" value="1" class="sr-only peer"
+                   {{ old('aktif', (isset($ostdaqu) ? $ostdaqu->aktif : true)) ? 'checked' : '' }}>
+            <div class="w-11 h-6 bg-gray-200 peer-focus:ring-2 peer-focus:ring-primary-500 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary-600"></div>
+        </label>
+        <span class="text-sm text-gray-700">Aktif</span>
     </div>
 </div>
 
-<div class="form-group">
-    <label for="urutan">Urutan</label>
-    <input type="number" name="urutan" id="urutan" min="0"
-           class="form-control @error('urutan') is-invalid @enderror"
-           value="{{ old('urutan', $ostdaqu->urutan ?? 0) }}">
-    @error('urutan')
-        <span class="invalid-feedback">{{ $message }}</span>
-    @enderror
-</div>
+{{-- Hidden fields auto-filled by JS --}}
+<input type="hidden" name="icon" id="icon" value="{{ old('icon', (isset($ostdaqu) ? $ostdaqu->icon : \App\Constants\OrganisasiConstants::DEFAULT_ICON_OSTDAQU)) }}">
+<input type="hidden" name="tipe" id="tipe" value="{{ old('tipe', (isset($ostdaqu) ? $ostdaqu->tipe : \App\Constants\OrganisasiConstants::TIPE_ANGGOTA)) }}">
 
-<div class="form-group form-check">
-    <input type="checkbox" name="aktif" id="aktif" value="1" class="form-check-input"
-           {{ old('aktif', $ostdaqu->aktif ?? true) ? 'checked' : '' }}>
-    <label for="aktif" class="form-check-label">Aktif (tampilkan di halaman frontend)</label>
-</div>
-
-<div class="mt-4">
-    <button type="submit" class="btn btn-primary">
-        <i class="fas fa-save"></i> {{ isset($ostdaqu) ? 'Update' : 'Simpan' }}
+<div class="flex items-center gap-3 mt-6 pt-6 border-t border-gray-100">
+    <button type="submit" class="flex items-center gap-2 px-4 py-2 rounded-xl bg-primary-600 hover:bg-primary-700 text-white text-sm font-medium transition-colors">
+        <x-lucide-save class="w-4 h-4" />
+        @isset($ostdaqu) Update @else Simpan @endisset
     </button>
-    <a href="{{ route('admin.organisasi-santri.index') }}" class="btn btn-secondary">Batal</a>
+    <a href="{{ route('admin.organisasi-santri.ostdaqu.index') }}" class="px-4 py-2 rounded-xl border border-gray-200 text-gray-700 text-sm font-medium hover:bg-gray-50 transition-colors">Batal</a>
 </div>
 
 @push('scripts')
 <script>
-    document.getElementById('jabatan').addEventListener('change', function () {
-        const selected = this.options[this.selectedIndex];
-        const icon = selected.getAttribute('data-icon') || '🕌';
-        const tipe = selected.getAttribute('data-tipe') || 'anggota';
-
-        document.getElementById('icon').value = icon;
-        document.getElementById('tipe').value = tipe;
-
-        document.getElementById('preview-icon').textContent = icon;
-
-        const previewTipe = document.getElementById('preview-tipe');
-        previewTipe.textContent = tipe.charAt(0).toUpperCase() + tipe.slice(1);
-        previewTipe.className = 'badge ' + (tipe === 'ketua' ? 'badge-warning' : 'badge-info');
-    });
+const jabatanMap = @json(config('organisasi.jabatan', []));
+document.getElementById('jabatan').addEventListener('change', function() {
+    const selected = this.value;
+    if (jabatanMap[selected]) {
+        document.getElementById('icon').value = jabatanMap[selected].icon;
+        document.getElementById('tipe').value = jabatanMap[selected].tipe;
+    }
+});
 </script>
 @endpush
