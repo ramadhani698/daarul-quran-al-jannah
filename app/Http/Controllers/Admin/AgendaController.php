@@ -8,24 +8,32 @@ use App\Http\Requests\AgendaRequest;
 
 class AgendaController extends Controller
 {
-    /**
-     * Display a listing of the resource.
+/**
+     * Tampilkan daftar seluruh agenda akademik terurut berdasarkan urutan.
+     *
+     * @return \Illuminate\View\View
      */
     public function index()
     {
-        //
+        $agendas = Agenda::orderBy('urutan')->get();
+        return view('backend.info-akademik.agenda.index', compact('agendas'));
     }
 
-    /**
-     * Show the form for creating a new resource.
+/**
+     * Tampilkan formulir pembuatan data agenda baru.
+     *
+     * @return \Illuminate\View\View
      */
     public function create()
     {
         return view('backend.info-akademik.agenda.create');
     }
 
-    /**
-     * Store a newly created resource in storage.
+/**
+     * Simpan data agenda akademik baru ke database.
+     *
+     * @param \App\Http\Requests\AgendaRequest $request
+     * @return \Illuminate\Http\RedirectResponse
      */
     public function store(AgendaRequest $request)
     {
@@ -33,27 +41,26 @@ class AgendaController extends Controller
 
         return redirect()
             ->route('admin.info-akademik.index')
-            ->with('success', 'Data agenda berhasil ditambahkan.');
+            ->with('success', flash_created('Agenda'));
     }
 
-    /**
-     * Display the specified resource.
-     */
-    public function show(string $id)
-    {
-        //
-    }
-
-    /**
-     * Show the form for editing the specified resource.
+/**
+     * Tampilkan formulir penyuntingan data agenda akademik.
+     *
+     * @param \App\Models\Agenda $agenda
+     * @return \Illuminate\View\View
      */
     public function edit(Agenda $agenda)
     {
         return view('backend.info-akademik.agenda.edit', compact('agenda'));
     }
 
-    /**
-     * Update the specified resource in storage.
+/**
+     * Perbarui data agenda akademik yang ada di database.
+     *
+     * @param \App\Http\Requests\AgendaRequest $request
+     * @param \App\Models\Agenda $agenda
+     * @return \Illuminate\Http\RedirectResponse
      */
     public function update(AgendaRequest $request, Agenda $agenda)
     {
@@ -61,11 +68,14 @@ class AgendaController extends Controller
 
         return redirect()
             ->route('admin.info-akademik.index')
-            ->with('success', 'Data agenda berhasil diperbarui.');
+            ->with('success', flash_updated('Agenda'));
     }
 
-    /**
-     * Remove the specified resource from storage.
+/**
+     * Hapus rekaman data agenda akademik dari database.
+     *
+     * @param \App\Models\Agenda $agenda
+     * @return \Illuminate\Http\RedirectResponse
      */
     public function destroy(Agenda $agenda)
     {
@@ -73,6 +83,6 @@ class AgendaController extends Controller
 
         return redirect()
             ->route('admin.info-akademik.index')
-            ->with('success', 'Data agenda berhasil dihapus.');
+            ->with('success', flash_deleted('Agenda'));
     }
 }
