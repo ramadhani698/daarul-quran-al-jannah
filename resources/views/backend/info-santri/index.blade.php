@@ -1,100 +1,71 @@
 @extends('backend.layouts')
-@section('title', 'Info Santri - Prestasi')
+
+@section('title', 'Info Santri')
 
 @section('content')
-<div class="content-header">
-    <div class="container-fluid">
-        <div class="row mb-2">
-            <div class="col-sm-6">
-                <h1 class="m-0">Prestasi Santri</h1>
-            </div>
-            <div class="col-sm-6">
-                <ol class="breadcrumb float-sm-right">
-                    <li class="breadcrumb-item"><a href="#">Dashboard</a></li>
-                    <li class="breadcrumb-item active">Info Santri</li>
-                </ol>
-            </div>
-        </div>
+
+<x-admin.page-header 
+    title="Info Santri" 
+    subtitle="Kelola informasi dan prestasi santri"
+    :createRoute="route('admin.info-santri.create')"
+    createLabel="Tambah Info Santri"
+/>
+
+@if($infoSantri->count() > 0)
+    <x-admin.table>
+        <x-slot:head>
+            <tr>
+                <th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wide w-16">No</th>
+                <th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wide w-24">Foto</th>
+                <th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wide">Judul</th>
+                <th class="px-4 py-3 text-center text-xs font-semibold text-gray-500 uppercase tracking-wide w-32">Kategori</th>
+                <th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wide">Nama Santri</th>
+                <th class="px-4 py-3 text-center text-xs font-semibold text-gray-500 uppercase tracking-wide w-24">Kelas</th>
+                <th class="px-4 py-3 text-center text-xs font-semibold text-gray-500 uppercase tracking-wide w-24">Tahun</th>
+                <th class="px-4 py-3 text-center text-xs font-semibold text-gray-500 uppercase tracking-wide w-32">Aksi</th>
+            </tr>
+        </x-slot:head>
+
+        @foreach($infoSantri as $info)
+        <tr class="border-b border-gray-50 hover:bg-gray-50/50">
+            <td class="px-4 py-3 text-sm text-gray-700">{{ $loop->iteration }}</td>
+            <td class="px-4 py-3">
+                @if($info->foto)
+                    <img src="{{ asset('storage/' . $info->foto) }}" alt="" class="w-16 h-10 object-cover rounded-lg">
+                @else
+                    <div class="w-16 h-10 rounded-lg bg-gray-100 flex items-center justify-center">
+                        <x-lucide-image class="w-4 h-4 text-gray-300" />
+                    </div>
+                @endif
+            </td>
+            <td class="px-4 py-3 text-sm font-medium text-gray-700">{{ $info->judul }}</td>
+            <td class="px-4 py-3 text-center">
+                <x-admin.badge variant="primary">{{ $info->kategori }}</x-admin.badge>
+            </td>
+            <td class="px-4 py-3 text-sm text-gray-600">{{ $info->nama }}</td>
+            <td class="px-4 py-3 text-sm text-gray-600 text-center">{{ $info->kelas }}</td>
+            <td class="px-4 py-3 text-sm text-gray-600 text-center">{{ $info->tahun }}</td>
+            <td class="px-4 py-3 text-center">
+                <x-admin.action-dropdown 
+                    :editUrl="route('admin.info-santri.edit', $info)"
+                    :deleteUrl="route('admin.info-santri.destroy', $info)"
+                    deleteMessage="Yakin ingin menghapus info santri ini?"
+                    :itemName="$info->judul"
+                />
+            </td>
+        </tr>
+        @endforeach
+    </x-admin.table>
+@else
+    <div class="rounded-2xl border border-gray-100 shadow-sm bg-white overflow-hidden">
+        <x-admin.empty-state 
+            icon="users"
+            title="Belum ada info santri"
+            description="Tambahkan info santri pertama untuk ditampilkan di website"
+            :createRoute="route('admin.info-santri.create')"
+            createLabel="Tambah Info Santri"
+        />
     </div>
-</div>
+@endif
 
-<section class="content">
-    <div class="container-fluid">
-
-        @if(session('success'))
-            <div class="alert alert-success alert-dismissible fade show">
-                {{ session('success') }}
-                <button type="button" class="close" data-dismiss="alert">
-                    <span>&times;</span>
-                </button>
-            </div>
-        @endif
-
-        <div class="card">
-            <div class="card-header d-flex justify-content-between align-items-center">
-                <h3 class="card-title">Daftar Prestasi Santri</h3>
-                <a href="{{ route('admin.info-santri.create') }}" class="btn btn-primary btn-sm">
-                    <i class="fas fa-plus mr-1"></i> Tambah Prestasi
-                </a>
-            </div>
-            <div class="card-body p-0">
-                <div class="table-responsive">
-                    <table class="table table-bordered table-hover mb-0">
-                        <thead class="thead-light">
-                            <tr>
-                                <th width="50">No</th>
-                                <th width="80">Foto</th>
-                                <th>Judul</th>
-                                <th>Kategori</th>
-                                <th>Nama Santri</th>
-                                <th>Kelas</th>
-                                <th>Tahun</th>
-                                <th width="100">Aksi</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            @forelse ($infoSantris as $index => $item)
-                                <tr>
-                                    <td>{{ $index + 1 }}</td>
-                                    <td>
-                                        <img src="{{ Storage::url($item->foto) }}"
-                                             alt="{{ $item->judul }}"
-                                             style="width: 60px; height: 45px; object-fit: cover; border-radius: 4px;">
-                                    </td>
-                                    <td>{{ $item->judul }}</td>
-                                    <td><span class="badge badge-info">{{ $item->kategori }}</span></td>
-                                    <td>{{ $item->nama }}</td>
-                                    <td>{{ $item->kelas }}</td>
-                                    <td>{{ $item->tahun }}</td>
-                                    <td>
-                                        <a href="{{ route('admin.info-santri.edit', $item) }}"
-                                           class="btn btn-sm btn-warning">
-                                            <i class="fas fa-edit"></i>
-                                        </a>
-                                        <form action="{{ route('admin.info-santri.destroy', $item) }}"
-                                              method="POST" class="d-inline"
-                                              onsubmit="return confirm('Hapus prestasi ini?')">
-                                            @csrf
-                                            @method('DELETE')
-                                            <button class="btn btn-sm btn-danger">
-                                                <i class="fas fa-trash"></i>
-                                            </button>
-                                        </form>
-                                    </td>
-                                </tr>
-                            @empty
-                                <tr>
-                                    <td colspan="8" class="text-center text-muted py-4">
-                                        Belum ada data prestasi.
-                                    </td>
-                                </tr>
-                            @endforelse
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-        </div>
-
-    </div>
-</section>
 @endsection
