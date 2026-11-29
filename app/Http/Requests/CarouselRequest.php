@@ -4,6 +4,7 @@ namespace App\Http\Requests;
 
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
+use App\Constants\StorageConstants;
 
 class CarouselRequest extends FormRequest
 {
@@ -26,10 +27,10 @@ class CarouselRequest extends FormRequest
 
         return [
             'image' => $isUpdate
-                ? 'nullable|image|mimes:jpeg,jpg,png,webp'
-                : 'required|image|mimes:jpeg,jpg,png,webp',
+                ? 'nullable|image|mimes:' . StorageConstants::ALLOWED_IMAGE_MIMES . '|max:' . StorageConstants::MAX_IMAGE_SIZE_KB
+                : 'required|image|mimes:' . StorageConstants::ALLOWED_IMAGE_MIMES . '|max:' . StorageConstants::MAX_IMAGE_SIZE_KB,
 
-            'order' => 'required|integer',
+            'order' => 'nullable|integer',
             'is_active' => 'nullable|boolean',
         ];
     }
