@@ -4,314 +4,77 @@
 
 @section('content')
 
-<!-- Header -->
-<section class="content-header">
-    <div class="container-fluid">
-
-        <div class="row mb-2">
-
-            <div class="col-sm-6">
-                <h1>Data Benefit</h1>
-            </div>
-
-            <div class="col-sm-6 text-right">
-
-                <a href="{{ route('admin.benefit.create') }}"
-                   class="btn btn-primary">
-
-                    <i class="fas fa-plus"></i>
-                    Tambah Benefit
-
-                </a>
-
-            </div>
-
-        </div>
-
-    </div>
-</section>
-
-<!-- Main Content -->
-<section class="content">
-    <div class="container-fluid">
-
-        {{-- Alert Success --}}
-        @if(session('success'))
-            <div class="alert alert-success alert-dismissible fade show">
-
-                <button type="button"
-                        class="close"
-                        data-dismiss="alert"
-                        aria-label="Close">
-
-                    <span aria-hidden="true">
-                        &times;
-                    </span>
-
-                </button>
-
-                {{ session('success') }}
-
-            </div>
-        @endif
-
-        {{-- CARD BENEFIT --}}
-        <div class="card shadow-sm">
-
-            <div class="card-header">
-                <h3 class="card-title mb-0">
-                    Daftar Benefit
-                </h3>
-            </div>
-
-            <div class="card-body p-0">
-
-                <div class="table-responsive">
-
-                    <table class="table table-hover table-bordered mb-0">
-
-                        <thead class="thead-light">
-
-                            <tr>
-                                <th width="8%" class="text-center">
-                                    No
-                                </th>
-
-                                <th width="20%">
-                                    Judul
-                                </th>
-
-                                <th>
-                                    Deskripsi
-                                </th>
-
-                                <th width="20%" class="text-center">
-                                    Action
-                                </th>
-                            </tr>
-
-                        </thead>
-
-                        <tbody>
-
-                            @forelse ($items as $item)
-
-                                <tr>
-
-                                    <td class="text-center align-middle">
-                                        {{ $item->order }}
-                                    </td>
-
-                                    <td class="align-middle">
-                                        <strong>
-                                            {{ $item->title }}
-                                        </strong>
-                                    </td>
-
-                                    <td class="align-middle">
-                                        {{ Str::limit($item->description, 100) }}
-                                    </td>
-
-                                    <td class="text-center align-middle">
-
-                                        <a href="{{ route('admin.benefit.edit', $item->id) }}"
-                                           class="btn btn-warning btn-sm">
-
-                                            <i class="fas fa-edit"></i>
-                                            Edit
-
-                                        </a>
-
-                                        <form action="{{ route('admin.benefit.destroy', $item->id) }}"
-                                              method="POST"
-                                              class="d-inline">
-
-                                            @csrf
-                                            @method('DELETE')
-
-                                            <button type="submit"
-                                                    class="btn btn-danger btn-sm"
-                                                    onclick="return confirm('Yakin ingin menghapus benefit ini?')">
-
-                                                <i class="fas fa-trash"></i>
-                                                Hapus
-
-                                            </button>
-
-                                        </form>
-
-                                    </td>
-
-                                </tr>
-
-                            @empty
-
-                                <tr>
-
-                                    <td colspan="4"
-                                        class="text-center py-5">
-
-                                        <img
-                                            src="https://cdn-icons-png.flaticon.com/512/7486/7486740.png"
-                                            width="120"
-                                            class="mb-3"
-                                        >
-
-                                        <h5 class="font-weight-bold">
-                                            Data Benefit Masih Kosong
-                                        </h5>
-
-                                        <p class="text-muted mb-0">
-                                            Silakan tambahkan benefit baru.
-                                        </p>
-
-                                    </td>
-
-                                </tr>
-
-                            @endforelse
-
-                        </tbody>
-
-                    </table>
-
-                </div>
-
-            </div>
-
-        </div>
-
-        {{-- CARD GAMBAR BENEFIT --}}
-        <div class="card shadow-sm mt-4">
-
-            <div class="card-header d-flex justify-content-between align-items-center">
-
-                <h3 class="card-title mb-0">
-                    Gambar Benefit
-                </h3>
-
-                @if($imageCount >= 3)
-
-                    <a href="{{ route('admin.benefit-image.manage') }}"
-                       class="btn btn-warning btn-sm">
-
-                        <i class="fas fa-edit"></i>
-                        Edit Gambar
-
+<x-admin.page-header 
+    title="Data Benefit" 
+    subtitle="Kelola keunggulan pesantren"
+    :createRoute="route('admin.benefit.create')"
+    createLabel="Tambah Benefit"
+/>
+
+@if($items->count() > 0)
+    <x-admin.table>
+        <x-slot:head>
+            <tr>
+                <th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wide w-16">No</th>
+                <th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wide">Judul</th>
+                <th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wide">Deskripsi</th>
+                <th class="px-4 py-3 text-center text-xs font-semibold text-gray-500 uppercase tracking-wide w-32">Aksi</th>
+            </tr>
+        </x-slot:head>
+
+        @foreach($items as $benefit)
+        <tr class="border-b border-gray-50 hover:bg-gray-50/50">
+            <td class="px-4 py-3 text-sm text-gray-700">{{ $loop->iteration }}</td>
+            <td class="px-4 py-3 text-sm text-gray-700 font-medium">{{ $benefit->judul }}</td>
+            <td class="px-4 py-3 text-sm text-gray-600">{{ Str::limit($benefit->deskripsi, 80) }}</td>
+            <td class="px-4 py-3 text-center">
+                <div class="flex items-center justify-center gap-2">
+                    <a href="{{ route('admin.benefit.edit', $benefit->id) }}" 
+                       class="p-1.5 rounded-lg bg-gray-100 hover:bg-primary-50 hover:text-primary-600 transition-colors"
+                       title="Edit"
+                       aria-label="Edit Benefit: {{ $benefit->judul }}">
+                        <x-lucide-pencil class="w-4 h-4" />
                     </a>
-
-                @else
-
-                    <a href="{{ route('admin.benefit-image.manage') }}"
-                       class="btn btn-primary btn-sm">
-
-                        <i class="fas fa-plus"></i>
-                        Tambah Gambar
-
-                    </a>
-
-                @endif
-
-            </div>
-
-            <div class="card-body">
-
-                <div class="row">
-
-                    {{-- LEFT IMAGE --}}
-                    <div class="col-md-4 mb-3">
-
-                        <h6 class="font-weight-bold text-center mb-3">
-                            Left Image
-                        </h6>
-
-                        <div class="border rounded p-2 text-center">
-
-                            @if(isset($images['left']))
-
-                                <img
-                                    src="{{ asset('storage/' . $images['left']->image) }}"
-                                    class="img-fluid rounded shadow-sm"
-                                    style="height: 180px; width: 100%; object-fit: cover;"
-                                >
-
-                            @else
-
-                                <div class="py-5 text-muted">
-                                    Belum Ada Gambar
-                                </div>
-
-                            @endif
-
-                        </div>
-
-                    </div>
-
-                    {{-- CENTER IMAGE --}}
-                    <div class="col-md-4 mb-3">
-
-                        <h6 class="font-weight-bold text-center mb-3">
-                            Center Image
-                        </h6>
-
-                        <div class="border rounded p-2 text-center">
-
-                            @if(isset($images['center']))
-
-                                <img
-                                    src="{{ asset('storage/' . $images['center']->image) }}"
-                                    class="img-fluid rounded shadow-sm"
-                                    style="height: 180px; width: 100%; object-fit: cover;"
-                                >
-
-                            @else
-
-                                <div class="py-5 text-muted">
-                                    Belum Ada Gambar
-                                </div>
-
-                            @endif
-
-                        </div>
-
-                    </div>
-
-                    {{-- RIGHT IMAGE --}}
-                    <div class="col-md-4 mb-3">
-
-                        <h6 class="font-weight-bold text-center mb-3">
-                            Right Image
-                        </h6>
-
-                        <div class="border rounded p-2 text-center">
-
-                            @if(isset($images['right']))
-
-                                <img
-                                    src="{{ asset('storage/' . $images['right']->image) }}"
-                                    class="img-fluid rounded shadow-sm"
-                                    style="height: 180px; width: 100%; object-fit: cover;"
-                                >
-
-                            @else
-
-                                <div class="py-5 text-muted">
-                                    Belum Ada Gambar
-                                </div>
-
-                            @endif
-
-                        </div>
-
-                    </div>
-
+                    <form action="{{ route('admin.benefit.destroy', $benefit->id) }}" method="POST" class="inline">
+                        @csrf
+                        @method('DELETE')
+                        <button type="submit" 
+                                onclick="return confirm('Yakin ingin menghapus benefit ini?')"
+                                class="p-1.5 rounded-lg bg-gray-100 hover:bg-red-50 hover:text-red-600 transition-colors"
+                                title="Hapus"
+                                aria-label="Hapus Benefit: {{ $benefit->judul }}">
+                            <x-lucide-trash-2 class="w-4 h-4" />
+                        </button>
+                    </form>
                 </div>
-
-            </div>
-
-        </div>
-
+            </td>
+        </tr>
+        @endforeach
+    </x-admin.table>
+@else
+    <div class="rounded-2xl border border-gray-100 shadow-sm bg-white overflow-hidden">
+        <x-admin.empty-state 
+            icon="star"
+            title="Belum ada data benefit"
+            description="Tambahkan benefit pertama untuk menampilkan keunggulan pesantren"
+            :createRoute="route('admin.benefit.create')"
+            createLabel="Tambah Benefit"
+        />
     </div>
-</section>
+@endif
+
+{{-- Gambar Benefit Section --}}
+<div class="mt-6 rounded-2xl border border-gray-100 shadow-sm bg-white p-6">
+    <div class="flex items-center justify-between mb-4">
+        <div>
+            <h2 class="text-lg font-semibold text-gray-800">Gambar Benefit</h2>
+            <p class="text-sm text-gray-500 mt-1">Kelola galeri gambar benefit</p>
+        </div>
+        <a href="{{ route('admin.benefit-image.manage') }}" class="flex items-center gap-2 px-4 py-2 rounded-xl border border-gray-200 text-gray-700 text-sm font-medium hover:bg-gray-50 transition-colors">
+            <x-lucide-images class="w-4 h-4" />
+            Kelola Gambar
+        </a>
+    </div>
+</div>
 
 @endsection
