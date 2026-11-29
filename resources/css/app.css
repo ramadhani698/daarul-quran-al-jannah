@@ -1,3 +1,11 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+/* ponytail: scoped to admin-panel only so frontend stays untouched */
+@layer base {
+    .admin-panel {
+        font-size: 1rem;
+        line-height: 1.5;
+    }
+}
