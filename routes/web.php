@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\CarouselController as AdminCarouselController;
 use App\Http\Controllers\HomeController as FrontendHomeController;
 use App\Http\Controllers\Admin\BenefitController as AdminBenefitController;
@@ -105,23 +106,19 @@ Route::get('/berita', [FrontendBeritaController::class, 'index'])->name('berita.
 Route::get('/berita/{slug}', [FrontendBeritaController::class, 'show'])->name('berita.show');
 
 
-Route::middleware('auth')
+Route::middleware(['auth', 'admin'])
     ->prefix('admin')
     ->name('admin.')
     ->group(function () {
-
         // crud carousel
-        Route::resource('carousel', AdminCarouselController::class);
+        Route::post('carousel/update-order', [AdminCarouselController::class, 'updateOrder'])->name('carousel.update-order');
+        Route::post('carousel/{carousel}/toggle-active', [AdminCarouselController::class, 'toggleActive'])->name('carousel.toggle-active');
+        Route::resource('carousel', AdminCarouselController::class)->except(['show']);
 
         // crud benefit
-        Route::resource('benefit', AdminBenefitController::class);
+        Route::resource('benefit', AdminBenefitController::class)->except(['show']);
 
         // crud benefit image
-        Route::get(
-            'benefit-images',
-            [BenefitImageController::class, 'index']
-        )->name('benefit-image.index');
-
         Route::get(
             'benefit-images/manage',
             [BenefitImageController::class, 'manage']
@@ -140,9 +137,10 @@ Route::middleware('auth')
 
         // crud ekskul
         Route::resource('extracurricular-categories', ExtracurricularCategoryController::class)
-            ->parameters(['extracurricular-categories' => 'category']);
+            ->parameters(['extracurricular-categories' => 'category'])
+            ->except(['show']);
 
-        Route::resource('extracurriculars', ExtracurricularController::class);
+        Route::resource('extracurriculars', ExtracurricularController::class)->except(['show']);
 
         Route::post('extracurriculars/{extracurricular}/galleries', [ExtracurricularGalleryController::class, 'store'])
             ->name('extracurriculars.galleries.store');
@@ -155,37 +153,39 @@ Route::middleware('auth')
             ->except(['show', 'destroy']);
 
         // crud character carousel
-        Route::resource('character-carousel', CharacterCarouselController::class);
+        Route::resource('character-carousel', CharacterCarouselController::class)->except(['index', 'show']);
 
         // crud stat
         Route::post('stats/update-order', [StatController::class, 'updateOrder'])->name('stats.update-order');
-        
-        Route::resource('stats', StatController::class);
+        Route::post('stats/{stat}/toggle-active', [StatController::class, 'toggleActive'])->name('stats.toggle-active');
+        Route::resource('stats', StatController::class)->except(['show']);
 
         // crud berita
+        Route::post('berita/{berita}/toggle-active', [BeritaController::class, 'toggleStatus'])->name('berita.toggle-active');
         Route::resource('berita', BeritaController::class)
-            ->parameters(['berita' => 'beritum']); // pakai 'beritum' karena plural "beritas" -> singular "beritum"
+            ->parameters(['berita' => 'berita'])
+            ->except(['show']); // pakai 'beritum' karena plural "beritas" -> singular "beritum"
 
         // crud organisasi santri
         Route::get('organisasi-santri', [OrganisasiSantriController::class, 'index'])
             ->name('organisasi-santri.index');
 
         Route::resource('organisasi-santri/ostdaqu', OstdaquPositionController::class)
-            ->only(['create', 'store', 'edit', 'update', 'destroy'])
+            ->only(['index', 'create', 'store', 'edit', 'update', 'destroy'])
             ->parameters(['ostdaqu' => 'ostdaqu'])
             ->names('organisasi-santri.ostdaqu');
 
         Route::resource('organisasi-santri/mudabbir', MudabbirController::class)
-            ->only(['create', 'store', 'edit', 'update', 'destroy'])
+            ->only(['index', 'create', 'store', 'edit', 'update', 'destroy'])
             ->names('organisasi-santri.mudabbir');
 
         Route::resource('organisasi-santri/ketua-kelas', KetuaKelasController::class)
-            ->only(['create', 'store', 'edit', 'update', 'destroy'])
-            ->parameters(['ketua-kelas' => 'ketuaKela'])
+            ->only(['index', 'create', 'store', 'edit', 'update', 'destroy'])
+            ->parameters(['ketua-kelas' => 'ketua_kelas'])
             ->names('organisasi-santri.ketua-kelas');
 
         Route::resource('organisasi-santri/ketua-asrama', KetuaAsramaController::class)
-            ->only(['create', 'store', 'edit', 'update', 'destroy'])
+            ->only(['index', 'create', 'store', 'edit', 'update', 'destroy'])
             ->names('organisasi-santri.ketua-asrama');
 
         // crud sejarah
@@ -204,10 +204,10 @@ Route::middleware('auth')
                     ->name('index');
 
                 Route::resource('kurikulum', KurikulumController::class)
-                    ->only(['create', 'store', 'edit', 'update', 'destroy']);
+                    ->only(['index', 'create', 'store', 'edit', 'update', 'destroy']);
 
                 Route::resource('evaluasi', EvaluasiController::class)
-                    ->only(['create', 'store', 'edit', 'update', 'destroy']);
+                    ->only(['index', 'create', 'store', 'edit', 'update', 'destroy']);
 
                 // Jadwal Harian
                 Route::post('jadwal-harian/order', [JadwalHarianController::class, 'updateOrder'])
@@ -218,11 +218,11 @@ Route::middleware('auth')
 
                 // Prestasi
                 Route::resource('prestasi', PrestasiController::class)
-                    ->only(['create', 'store', 'edit', 'update', 'destroy']);
+                    ->only(['index', 'create', 'store', 'edit', 'update', 'destroy']);
 
                 // Agenda
                 Route::resource('agenda', AgendaController::class)
-                    ->only(['create', 'store', 'edit', 'update', 'destroy']);
+                    ->only(['index', 'create', 'store', 'edit', 'update', 'destroy']);
 
             });
 
@@ -231,16 +231,10 @@ Route::middleware('auth')
             ->except(['show'])
             ->names('info-santri');
 
-        Route::post('info-santri/reorder', [InfoSantriController::class, 'reorder'])
-            ->name('info-santri.reorder');
+
         
         // crud alumni
-        Route::post('alumni/{alumni}/toggle-active', [AlumniController::class, 'toggleActive'])
-            ->name('alumni.toggle-active');
-
-        Route::post('alumni/reorder', [AlumniController::class, 'reorder'])
-            ->name('alumni.reorder');
-
+        Route::post('alumni/{alumni}/toggle-active', [AlumniController::class, 'toggleActive'])->name('alumni.toggle-active');
         Route::resource('alumni', AlumniController::class)
             ->names('alumni')
             ->parameters(['alumni' => 'alumni'])
@@ -254,13 +248,13 @@ Route::middleware('auth')
         // crud produk
         Route::post('produk/update-order', [AdminProdukController::class, 'updateOrder'])->name('produk.update-order');
         Route::post('produk/{produk}/toggle-active', [AdminProdukController::class, 'toggleActive'])->name('produk.toggle-active');
-        Route::resource('produk', AdminProdukController::class);
+        Route::resource('produk', AdminProdukController::class)->except(['show']);
         
 });
 
-Route::get('/dashboard', function () {
-    return view('backend.dashboard');
-})->middleware(['auth', 'verified'])->name('dashboard');
+Route::get('/dashboard', [DashboardController::class, 'index'])
+    ->middleware(['auth', 'verified', 'admin'])
+    ->name('dashboard');
 
 Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
