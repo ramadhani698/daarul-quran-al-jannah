@@ -4,6 +4,7 @@ namespace App\Http\Requests;
 
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
+use App\Constants\StorageConstants;
 
 class InfoSantriRequest extends FormRequest
 {
@@ -26,8 +27,8 @@ class InfoSantriRequest extends FormRequest
 
         return [
             'foto' => $isUpdate
-                        ? ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:10240']
-                        : ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:10240'],
+                        ? ['nullable', 'image', 'mimes:' . StorageConstants::ALLOWED_IMAGE_MIMES, 'max:' . StorageConstants::MAX_IMAGE_SIZE_KB]
+                        : ['required', 'image', 'mimes:' . StorageConstants::ALLOWED_IMAGE_MIMES, 'max:' . StorageConstants::MAX_IMAGE_SIZE_KB],
             'kategori' => ['required', 'string', 'max:100'],
             'judul' => ['required', 'string', 'max:255'],
             'deskripsi' => ['required', 'string'],
@@ -36,6 +37,21 @@ class InfoSantriRequest extends FormRequest
             'tahun' => ['required', 'integer', 'digits:4', 'min:2000', 'max:' . (date('Y') + 1)],
         ];
     }
+
+     /**
+
+
+      * Dapatkan pesan kustom untuk aturan validasi yang ditentukan.
+
+
+      *
+
+
+      * @return array<string, string>
+
+
+      */
+
 
      public function messages(): array
     {
