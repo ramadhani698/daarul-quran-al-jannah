@@ -12,6 +12,21 @@ class ExtracurricularCategory extends Model
         'order',
     ];
 
+    /**
+
+
+     * Relasi Eloquent untuk extracurriculars.
+
+
+     *
+
+
+     * @return \Illuminate\Database\Eloquent\Relations\Relation
+
+
+     */
+
+
     public function extracurriculars()
     {
         return $this->hasMany(Extracurricular::class, 'category_id');
