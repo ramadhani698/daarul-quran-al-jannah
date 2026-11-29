@@ -2,95 +2,109 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Constants\StorageConstants;
 use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
 use App\Http\Requests\InfoSantriRequest;
 use App\Models\InfoSantri;
-use Illuminate\Support\Facades\Storage;
+use App\Services\MediaUploadService;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\View\View;
 
 class InfoSantriController extends Controller
 {
     /**
-     * Display a listing of the resource.
+     * @param MediaUploadService $mediaUploadService
      */
-    public function index()
+    public function __construct(
+        protected MediaUploadService $mediaUploadService
+    ) {}
+
+    /**
+     * Tampilkan daftar info dan karya santri terurut berdasarkan urutan.
+     *
+     * @return View
+     */
+    public function index(): View
     {
-        $infoSantris = InfoSantri::orderBy('urutan', 'desc')->get();
-        return view('backend.info-santri.index', compact('infoSantris'));
+        $infoSantri = InfoSantri::orderBy('urutan')->get();
+        return view('backend.info-santri.index', compact('infoSantri'));
     }
 
     /**
-     * Show the form for creating a new resource.
+     * Tampilkan formulir penambahan info santri / karya baru.
+     *
+     * @return View
      */
-    public function create()
+    public function create(): View
     {
         return view('backend.info-santri.create');
     }
 
     /**
-     * Store a newly created resource in storage.
+     * Unggah foto karya santri dan simpan profil prestasinya ke database.
+     *
+     * @param InfoSantriRequest $request
+     * @return RedirectResponse
      */
-    public function store(InfoSantriRequest $request)
+    public function store(InfoSantriRequest $request): RedirectResponse
     {
         $data = $request->validated();
-        $data['foto'] = $request->file('foto')->store('info-santri', 'public');
-        $data['urutan'] = InfoSantri::max('urutan') + 1;
+
+        if ($request->hasFile('foto')) {
+            $data['foto'] = $this->mediaUploadService->replace(null, $request->file('foto'), StorageConstants::PATH_INFO_SANTRI);
+        }
+
+        $data['urutan'] = (int) InfoSantri::max('urutan') + 1;
 
         InfoSantri::create($data);
 
-        return redirect()
-            ->route('admin.info-santri.index')
-            ->with('success', 'Info Santri berhasil ditambahkan');
+        return redirect()->route('admin.info-santri.index')
+            ->with('success', flash_created('Info Santri'));
     }
 
     /**
-     * Display the specified resource.
+     * Tampilkan formulir edit informasi prestasi santri.
+     *
+     * @param InfoSantri $infoSantri
+     * @return View
      */
-    public function show(string $id)
-    {
-        //
-    }
-
-    /**
-     * Show the form for editing the specified resource.
-     */
-    public function edit(InfoSantri $infoSantri)
+    public function edit(InfoSantri $infoSantri): View
     {
         return view('backend.info-santri.edit', compact('infoSantri'));
     }
 
     /**
-     * Update the specified resource in storage.
+     * Perbarui data prestasi santri dan bersihkan file foto lama jika diganti.
+     *
+     * @param InfoSantriRequest $request
+     * @param InfoSantri $infoSantri
+     * @return RedirectResponse
      */
-    public function update(InfoSantriRequest $request, InfoSantri $infoSantri)
+    public function update(InfoSantriRequest $request, InfoSantri $infoSantri): RedirectResponse
     {
         $data = $request->validated();
 
         if ($request->hasFile('foto')) {
-            Storage::disk('public')->delete($infoSantri->foto);
-            $data['foto'] = $request->file('foto')->store('info-santri', 'public');
-        } else {
-            $data['foto'] = $infoSantri->foto;
+            $data['foto'] = $this->mediaUploadService->replace($infoSantri->foto, $request->file('foto'), StorageConstants::PATH_INFO_SANTRI);
         }
 
         $infoSantri->update($data);
 
-        return redirect()
-            ->route('admin.info-santri.index')
-            ->with('success', 'Info Santri berhasil diperbarui');
+        return redirect()->route('admin.info-santri.index')
+            ->with('success', flash_updated('Info Santri'));
     }
 
     /**
-     * Remove the specified resource from storage.
+     * Hapus info santri (berkas foto dihapus otomatis oleh MediaCleanupObserver).
+     *
+     * @param InfoSantri $infoSantri
+     * @return RedirectResponse
      */
-    public function destroy(InfoSantri $infoSantri)
+    public function destroy(InfoSantri $infoSantri): RedirectResponse
     {
-        Storage::disk('public')->delete($infoSantri->foto);
-
         $infoSantri->delete();
 
-        return redirect()
-            ->route('admin.info-santri.index')
-            ->with('success', 'Info Santri berhasil dihapus');
+        return redirect()->route('admin.info-santri.index')
+            ->with('success', flash_deleted('Info Santri'));
     }
 }
