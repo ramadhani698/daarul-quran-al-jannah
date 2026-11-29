@@ -9,24 +9,32 @@ use App\Http\Requests\PrestasiRequest;
 
 class PrestasiController extends Controller
 {
-    /**
-     * Display a listing of the resource.
+/**
+     * Tampilkan daftar prestasi santri dan pesantren terurut.
+     *
+     * @return \Illuminate\View\View
      */
     public function index()
     {
-        //
+        $prestasis = Prestasi::orderBy('urutan')->get();
+        return view('backend.info-akademik.prestasi.index', compact('prestasis'));
     }
 
-    /**
-     * Show the form for creating a new resource.
+/**
+     * Tampilkan formulir penambahan data prestasi baru.
+     *
+     * @return \Illuminate\View\View
      */
     public function create()
     {
         return view('backend.info-akademik.prestasi.create');
     }
 
-    /**
-     * Store a newly created resource in storage.
+/**
+     * Simpan data judul dan deskripsi prestasi baru ke database.
+     *
+     * @param \App\Http\Requests\PrestasiRequest $request
+     * @return \Illuminate\Http\RedirectResponse
      */
     public function store(PrestasiRequest $request)
     {
@@ -34,27 +42,26 @@ class PrestasiController extends Controller
 
         return redirect()
             ->route('admin.info-akademik.index')
-            ->with('success', 'Prestasi berhasil ditambahkan.');
+            ->with('success', flash_created('Prestasi'));
     }
 
-    /**
-     * Display the specified resource.
-     */
-    public function show(string $id)
-    {
-        //
-    }
-
-    /**
-     * Show the form for editing the specified resource.
+/**
+     * Tampilkan formulir penyuntingan data prestasi santri.
+     *
+     * @param \App\Models\Prestasi $prestasi
+     * @return \Illuminate\View\View
      */
     public function edit(Prestasi $prestasi)
     {
         return view('backend.info-akademik.prestasi.edit', compact('prestasi'));
     }
 
-    /**
-     * Update the specified resource in storage.
+/**
+     * Perbarui data prestasi santri.
+     *
+     * @param \App\Http\Requests\PrestasiRequest $request
+     * @param \App\Models\Prestasi $prestasi
+     * @return \Illuminate\Http\RedirectResponse
      */
     public function update(PrestasiRequest $request, Prestasi $prestasi)
     {
@@ -62,11 +69,14 @@ class PrestasiController extends Controller
 
         return redirect()
             ->route('admin.info-akademik.index')
-            ->with('success', 'Prestasi berhasil diperbarui.');
+            ->with('success', flash_updated('Prestasi'));
     }
 
-    /**
-     * Remove the specified resource from storage.
+/**
+     * Hapus data prestasi santri dari database.
+     *
+     * @param \App\Models\Prestasi $prestasi
+     * @return \Illuminate\Http\RedirectResponse
      */
     public function destroy(Prestasi $prestasi)
     {
@@ -74,6 +84,6 @@ class PrestasiController extends Controller
 
         return redirect()
             ->route('admin.info-akademik.index')
-            ->with('success', 'Prestasi berhasil dihapus.');
+            ->with('success', flash_deleted('Prestasi'));
     }
 }
