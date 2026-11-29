@@ -1,311 +1,117 @@
 @extends('backend.layouts')
 
-@section('title', 'Data Pendidikan Karakter')
+@section('title', 'Karakter Santri')
 
 @section('content')
 
-    <!-- Header -->
-    <section class="content-header">
-        <div class="container-fluid">
+<x-admin.page-header 
+    title="Karakter Santri" 
+    description="Kelola section karakter santri dan carousel"
+/>
 
-            <div class="row mb-2">
-
-                <div class="col-sm-6">
-                    <h1>Data Pendidikan Karakter</h1>
-                </div>
-
-            </div>
-
+{{-- Section Info --}}
+<div class="rounded-2xl border border-gray-100 shadow-sm bg-white p-6 mb-6">
+    <div class="flex items-center justify-between mb-4">
+        <div>
+            <h2 class="text-lg font-semibold text-gray-800">Section Info</h2>
+            <p class="text-sm text-gray-500 mt-0.5">Informasi umum section karakter santri</p>
         </div>
-    </section>
-
-    <!-- Main Content -->
-    <section class="content">
-        <div class="container-fluid">
-
-            {{-- Success Message --}}
-            @if(session('success'))
-
-                <div class="alert alert-success alert-dismissible fade show">
-
-                    <button type="button"
-                            class="close"
-                            data-dismiss="alert">
-
-                        <span>&times;</span>
-
-                    </button>
-
-                    {{ session('success') }}
-
-                </div>
-
-            @endif
-
-            {{-- CARD SECTION --}}
-            <div class="card shadow-sm">
-
-                <div class="card-header d-flex justify-content-between align-items-center">
-
-                    <h3 class="card-title mb-0">
-                        Pendidikan Karakter Section
-                    </h3>
-
-                    @if($section)
-
-                        <a href="{{ route('admin.character-section.edit', $section) }}"
-                           class="btn btn-warning btn-sm">
-
-                            <i class="fas fa-edit"></i>
-                            Edit Section
-
-                        </a>
-
-                    @else
-
-                        <a href="{{ route('admin.character-section.create') }}"
-                           class="btn btn-primary btn-sm">
-
-                            <i class="fas fa-plus"></i>
-                            Tambah Section
-
-                        </a>
-
-                    @endif
-
-                </div>
-
-                <div class="card-body">
-
-                    @if($section)
-
-                        <div class="mb-3">
-
-                            <label class="font-weight-bold">
-                                Judul Section
-                            </label>
-
-                            <p class="mb-0">
-                                {{ $section->section_title }}
-                            </p>
-
-                        </div>
-
-                        <div class="mb-3">
-
-                            <label class="font-weight-bold">
-                                Judul Konten
-                            </label>
-
-                            <p class="mb-0">
-                                {{ $section->title }}
-                            </p>
-
-                        </div>
-
-                        <div>
-
-                            <label class="font-weight-bold">
-                                Deskripsi
-                            </label>
-
-                            <p class="mb-0">
-                                {{ $section->description }}
-                            </p>
-
-                        </div>
-
-                    @else
-
-                        <div class="text-center py-4">
-
-                            <img
-                                src="https://cdn-icons-png.flaticon.com/512/7486/7486740.png"
-                                width="120"
-                                class="mb-3"
-                            >
-
-                            <h5 class="font-weight-bold">
-                                Data Section Belum Ada
-                            </h5>
-
-                            <p class="text-muted mb-0">
-                                Silakan tambahkan data section terlebih dahulu.
-                            </p>
-
-                        </div>
-
-                    @endif
-
-                </div>
-
+        @if($section)
+            <a href="{{ route('admin.character-section.edit', $section) }}" class="flex items-center gap-2 px-4 py-2 rounded-xl bg-primary-600 hover:bg-primary-700 text-white text-sm font-medium transition-colors">
+                <x-lucide-pencil class="w-4 h-4" />
+                Edit Section
+            </a>
+        @else
+            <a href="{{ route('admin.character-section.create') }}" class="flex items-center gap-2 px-4 py-2 rounded-xl bg-primary-600 hover:bg-primary-700 text-white text-sm font-medium transition-colors">
+                <x-lucide-plus class="w-4 h-4" />
+                Buat Section
+            </a>
+        @endif
+    </div>
+    @if($section)
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+                <p class="text-xs text-gray-400 uppercase tracking-wide font-semibold mb-1">Judul</p>
+                <p class="text-sm text-gray-700">{{ $section->judul }}</p>
             </div>
+            <div>
+                <p class="text-xs text-gray-400 uppercase tracking-wide font-semibold mb-1">Deskripsi</p>
+                <p class="text-sm text-gray-700">{{ Str::limit($section->deskripsi, 100) }}</p>
+            </div>
+        </div>
+    @else
+        <p class="text-sm text-gray-400">Section belum dibuat. Klik tombol "Buat Section" untuk memulai.</p>
+    @endif
+</div>
 
-            {{-- CARD CAROUSEL --}}
-            <div class="card shadow-sm mt-4">
+{{-- Carousel Items --}}
+<div class="space-y-4">
+    <div class="flex items-center justify-between">
+        <div>
+            <h2 class="text-lg font-semibold text-gray-800">Carousel Items</h2>
+            <p class="text-sm text-gray-500 mt-0.5">Gambar carousel karakter santri</p>
+        </div>
+        <a href="{{ route('admin.character-carousel.create') }}" class="flex items-center gap-2 px-4 py-2 rounded-xl bg-primary-600 hover:bg-primary-700 text-white text-sm font-medium transition-colors">
+            <x-lucide-plus class="w-4 h-4" />
+            Tambah Carousel
+        </a>
+    </div>
 
-                <div class="card-header d-flex justify-content-between align-items-center">
+    @if($carousels->count() > 0)
+        <x-admin.table>
+            <x-slot:head>
+                <tr>
+                    <th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wide w-16">No</th>
+                    <th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wide w-24">Gambar</th>
+                    <th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wide">Judul</th>
+                    <th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wide">Deskripsi</th>
+                    <th class="px-4 py-3 text-center text-xs font-semibold text-gray-500 uppercase tracking-wide w-32">Aksi</th>
+                </tr>
+            </x-slot:head>
 
-                    <h3 class="card-title mb-0">
-                        Carousel Pendidikan Karakter
-                    </h3>
-
-                    <a href="{{ route('admin.character-carousel.create') }}"
-                       class="btn btn-primary btn-sm">
-
-                        <i class="fas fa-plus"></i>
-                        Tambah Carousel
-
-                    </a>
-
-                </div>
-
-                <div class="card-body p-0">
-
-                    <div class="table-responsive">
-
-                        <table class="table table-hover table-bordered mb-0">
-
-                            <thead class="thead-light">
-
-                                <tr>
-
-                                    <th width="8%" class="text-center">
-                                        Order
-                                    </th>
-
-                                    <th width="20%">
-                                        Gambar
-                                    </th>
-
-                                    <th>
-                                        Judul Carousel
-                                    </th>
-
-                                    <th width="10%" class="text-center">
-                                        Status
-                                    </th>
-
-                                    <th width="20%" class="text-center">
-                                        Action
-                                    </th>
-
-                                </tr>
-
-                            </thead>
-
-                            <tbody>
-
-                                @forelse($carousels as $carousel)
-
-                                    <tr>
-
-                                        <td class="text-center align-middle">
-                                            {{ $carousel->order }}
-                                        </td>
-
-                                        <td class="text-center align-middle">
-
-                                            <img
-                                                src="{{ asset('storage/' . $carousel->image) }}"
-                                                width="120"
-                                                class="rounded shadow-sm"
-                                            >
-
-                                        </td>
-
-                                        <td class="align-middle">
-                                            {{ $carousel->title }}
-                                        </td>
-
-                                        <td class="text-center align-middle">
-
-                                            @if($carousel->is_active)
-
-                                                <span class="badge badge-success">
-                                                    Aktif
-                                                </span>
-
-                                            @else
-
-                                                <span class="badge badge-secondary">
-                                                    Nonaktif
-                                                </span>
-
-                                            @endif
-
-                                        </td>
-
-                                        <td class="text-center align-middle">
-
-                                            <a href="{{ route('admin.character-carousel.edit', $carousel->id) }}"
-                                               class="btn btn-warning btn-sm">
-
-                                                <i class="fas fa-edit"></i>
-                                                Edit
-
-                                            </a>
-
-                                            <form action="{{ route('admin.character-carousel.destroy', $carousel->id) }}"
-                                                  method="POST"
-                                                  class="d-inline">
-
-                                                @csrf
-                                                @method('DELETE')
-
-                                                <button type="submit"
-                                                        class="btn btn-danger btn-sm"
-                                                        onclick="return confirm('Yakin ingin menghapus carousel ini?')">
-
-                                                    <i class="fas fa-trash"></i>
-                                                    Hapus
-
-                                                </button>
-
-                                            </form>
-
-                                        </td>
-
-                                    </tr>
-
-                                @empty
-
-                                    <tr>
-
-                                        <td colspan="5"
-                                            class="text-center py-5">
-
-                                            <img
-                                                src="https://cdn-icons-png.flaticon.com/512/7486/7486740.png"
-                                                width="120"
-                                                class="mb-3"
-                                            >
-
-                                            <h5 class="font-weight-bold">
-                                                Carousel Masih Kosong
-                                            </h5>
-
-                                            <p class="text-muted mb-0">
-                                                Silakan tambahkan carousel pendidikan karakter.
-                                            </p>
-
-                                        </td>
-
-                                    </tr>
-
-                                @endforelse
-
-                            </tbody>
-
-                        </table>
-
+            @foreach($carousels as $carousel)
+            <tr class="border-b border-gray-50 hover:bg-gray-50/50">
+                <td class="px-4 py-3 text-sm text-gray-700">{{ $loop->iteration }}</td>
+                <td class="px-4 py-3">
+                    <img src="{{ asset('storage/' . $carousel->image) }}" alt="" class="w-16 h-10 object-cover rounded-lg">
+                </td>
+                <td class="px-4 py-3 text-sm font-medium text-gray-700">{{ $carousel->judul }}</td>
+                <td class="px-4 py-3 text-sm text-gray-600">{{ Str::limit($carousel->deskripsi, 60) }}</td>
+                <td class="px-4 py-3 text-center">
+                    <div class="flex items-center justify-center gap-2">
+                        <a href="{{ route('admin.character-carousel.edit', $carousel) }}" 
+                           class="p-1.5 rounded-lg bg-gray-100 hover:bg-primary-50 hover:text-primary-600 transition-colors"
+                           title="Edit"
+                           aria-label="Edit Carousel: {{ $carousel->judul }}">
+                            <x-lucide-pencil class="w-4 h-4" />
+                        </a>
+                        <form action="{{ route('admin.character-carousel.destroy', $carousel) }}" method="POST" class="inline">
+                            @csrf
+                            @method('DELETE')
+                            <button type="submit" 
+                                    onclick="return confirm('Yakin ingin menghapus carousel ini?')"
+                                    class="p-1.5 rounded-lg bg-gray-100 hover:bg-red-50 hover:text-red-600 transition-colors"
+                                    title="Hapus"
+                                    aria-label="Hapus Carousel: {{ $carousel->judul }}">
+                                <x-lucide-trash-2 class="w-4 h-4" />
+                            </button>
+                        </form>
                     </div>
-
-                </div>
-
-            </div>
-
+                </td>
+            </tr>
+            @endforeach
+        </x-admin.table>
+    @else
+        <div class="rounded-2xl border border-gray-100 shadow-sm bg-white overflow-hidden">
+            <x-admin.empty-state 
+                icon="image"
+                title="Belum ada carousel"
+                description="Tambahkan carousel pertama untuk ditampilkan di section ini"
+                :createRoute="route('admin.character-carousel.create')"
+                createLabel="Tambah Carousel"
+            />
         </div>
-    </section>
+    @endif
+</div>
 
 @endsection
