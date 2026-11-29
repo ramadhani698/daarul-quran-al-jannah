@@ -4,6 +4,7 @@ namespace App\Http\Requests;
 
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
+use App\Constants\InfoAkademikConstants;
 
 class AgendaRequest extends FormRequest
 {
@@ -31,6 +32,21 @@ class AgendaRequest extends FormRequest
         ];
     }
 
+    /**
+
+
+     * Dapatkan pesan kustom untuk aturan validasi yang ditentukan.
+
+
+     *
+
+
+     * @return array<string, string>
+
+
+     */
+
+
     public function messages(): array
     {
         return [
@@ -42,6 +58,21 @@ class AgendaRequest extends FormRequest
             'urutan.integer'  => 'Urutan harus angka.',
         ];
     }
+
+    /**
+
+
+     * Siapkan dan lakukan sanitasi/type-casting data sebelum aturan validasi dieksekusi.
+
+
+     *
+
+
+     * @return void
+
+
+     */
+
 
     protected function prepareForValidation(): void
     {
