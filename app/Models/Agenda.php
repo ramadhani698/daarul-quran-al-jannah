@@ -21,6 +21,12 @@ class Agenda extends Model
     ];
 
     // label badge untuk tampilan di admin
+    /**
+
+     * Accessor untuk atribut TipeLabel.
+
+     */
+
     public function getTipeLabelAttribute(): string
     {
         return match($this->tipe) {
@@ -32,6 +38,12 @@ class Agenda extends Model
     }
 
     // class badge Bootstrap untuk tampilan di admin
+    /**
+
+     * Accessor untuk atribut TipeBadgeClass.
+
+     */
+
     public function getTipeBadgeClassAttribute(): string
     {
         return match($this->tipe) {
