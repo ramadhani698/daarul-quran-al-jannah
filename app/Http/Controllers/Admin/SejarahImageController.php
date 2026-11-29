@@ -2,38 +2,34 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Constants\SejarahConstants;
+use App\Constants\StorageConstants;
 use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
+use App\Http\Requests\SejarahImageRequest;
 use App\Models\Sejarah;
 use App\Models\SejarahImage;
-use App\Http\Requests\SejarahImageRequest;
-use Illuminate\Support\Facades\Storage;
-
+use App\Services\MediaUploadService;
+use Illuminate\Http\RedirectResponse;
 
 class SejarahImageController extends Controller
 {
     /**
-     * Display a listing of the resource.
+     * @param MediaUploadService $mediaUploadService
      */
-    public function index()
-    {
-        //
-    }
+    public function __construct(
+        protected MediaUploadService $mediaUploadService
+    ) {}
 
     /**
-     * Show the form for creating a new resource.
+     * Unggah foto sejarah baru ke carousel terkait.
+     *
+     * @param SejarahImageRequest $request
+     * @param Sejarah $sejarah
+     * @return RedirectResponse
      */
-    public function create()
+    public function store(SejarahImageRequest $request, Sejarah $sejarah): RedirectResponse
     {
-        //
-    }
-
-    /**
-     * Store a newly created resource in storage.
-     */
-    public function store(SejarahImageRequest $request, Sejarah $sejarah)
-    {
-        $path = $request->file('gambar')->store('sejarah', 'public');
+        $path = $this->mediaUploadService->replace(null, $request->file('gambar'), StorageConstants::PATH_SEJARAH);
         $urutanTerakhir = $sejarah->images()->max('urutan');
 
         $sejarah->images()->create([
@@ -42,29 +38,17 @@ class SejarahImageController extends Controller
         ]);
 
         return back()
-            ->with('success', "Gambar berhasil ditambahkan.");
+            ->with('success', flash_created('Gambar'));
     }
 
     /**
-     * Display the specified resource.
+     * Perbarui urutan atau gambar foto sejarah pada carousel.
+     *
+     * @param SejarahImageRequest $request
+     * @param SejarahImage $image
+     * @return RedirectResponse
      */
-    public function show(string $id)
-    {
-        //
-    }
-
-    /**
-     * Show the form for editing the specified resource.
-     */
-    public function edit(string $id)
-    {
-        //
-    }
-
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(SejarahImageRequest $request, SejarahImage $image)
+    public function update(SejarahImageRequest $request, SejarahImage $image): RedirectResponse
     {
         $data = [];
 
@@ -73,32 +57,34 @@ class SejarahImageController extends Controller
         }
 
         if ($request->hasFile('gambar')) {
-            Storage::disk('public')->delete($image->gambar);
-            $data['gambar'] = $request->file('gambar')->store('sejarah', 'public');
+            $data['gambar'] = $this->mediaUploadService->replace($image->gambar, $request->file('gambar'), StorageConstants::PATH_SEJARAH);
         }
 
-        if (!empty($data)) {
+        if (! empty($data)) {
             $image->update($data);
         }
 
         return back()
-            ->with('success', "Gambar berhasil diperbarui.");
+            ->with('success', flash_updated('Gambar'));
     }
 
     /**
-     * Remove the specified resource from storage.
+     * Hapus foto dari carousel sejarah jika foto bukan satu-satunya yang tersisa
+     * (berkas dihapus otomatis oleh MediaCleanupObserver).
+     *
+     * @param SejarahImage $image
+     * @return RedirectResponse
      */
-    public function destroy(SejarahImage $image)
+    public function destroy(SejarahImage $image): RedirectResponse
     {
         if ($image->sejarah->images()->count() <= 1) {
             return back()
-                ->with('error', 'Minimal harus ada satu gambar di carousel.');
+                ->with('error', SejarahConstants::MSG_MIN_ONE_IMAGE);
         }
 
-        Storage::disk('public')->delete($image->gambar);
         $image->delete();
 
         return back()
-            ->with('success', "Gambar berhasil dihapus.");
+            ->with('success', flash_deleted('Gambar'));
     }
 }
