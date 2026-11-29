@@ -272,6 +272,73 @@
                     </ul>
                 </li>
 
+                {{-- Pendaftaran --}}
+                <li>
+                    <a href="{{ route('admin.pendaftaran.index') }}"
+                       class="flex items-center gap-3 px-3 py-2 rounded-xl text-sm font-medium
+                              {{ request()->routeIs('admin.pendaftaran.*') ? 'bg-primary-50 text-primary-700' : 'text-gray-600 hover:bg-gray-50' }}">
+                        <x-lucide-user-plus class="w-4 h-4 shrink-0" />
+                        Pendaftaran
+                    </a>
+                </li>
+
+                {{-- Donasi (collapsible) --}}
+                @php
+                    $donasiActive =
+                        request()->routeIs('admin.carousel-donasi.*') ||
+                        request()->routeIs('admin.kategori-donasi.*') ||
+                        request()->routeIs('admin.program-donasi.*') ||
+                        request()->routeIs('admin.donasi.*');
+                @endphp
+                <li x-data="{ open: {{ $donasiActive ? 'true' : 'false' }} }">
+                    <button @click="open = !open"
+                            class="w-full flex items-center gap-3 px-3 py-2 rounded-xl text-sm font-medium
+                                   {{ $donasiActive ? 'bg-primary-50 text-primary-700' : 'text-gray-600 hover:bg-gray-50' }}">
+                        <x-lucide-heart-handshake class="w-4 h-4 shrink-0" />
+                        Donasi
+                        <span class="ml-auto transition-transform duration-200" :class="open ? 'rotate-90' : ''">
+                            <x-lucide-chevron-right class="w-3 h-3" />
+                        </span>
+                    </button>
+                    <ul x-show="open" x-collapse class="mt-0.5 ml-4 pl-3 border-l border-gray-100 space-y-0.5">
+                        <li>
+                            <a href="{{ route('admin.carousel-donasi.index') }}"
+                               class="flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-medium
+                                      {{ request()->routeIs('admin.carousel-donasi.*') ? 'text-primary-700' : 'text-gray-500 hover:text-gray-700 hover:bg-gray-50' }}">
+                                Carousel Donasi
+                            </a>
+                        </li>
+                        <li>
+                            <a href="{{ route('admin.kategori-donasi.index') }}"
+                               class="flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-medium
+                                      {{ request()->routeIs('admin.kategori-donasi.*') ? 'text-primary-700' : 'text-gray-500 hover:text-gray-700 hover:bg-gray-50' }}">
+                                Kategori Donasi
+                            </a>
+                        </li>
+                        <li>
+                            <a href="{{ route('admin.program-donasi.index') }}"
+                               class="flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-medium
+                                      {{ request()->routeIs('admin.program-donasi.*') ? 'text-primary-700' : 'text-gray-500 hover:text-gray-700 hover:bg-gray-50' }}">
+                                Program Donasi
+                            </a>
+                        </li>
+                        <li>
+                            <a href="{{ route('admin.donasi.program') }}"
+                               class="flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-medium
+                                      {{ request()->routeIs('admin.donasi.program') ? 'text-primary-700' : 'text-gray-500 hover:text-gray-700 hover:bg-gray-50' }}">
+                                Donasi Program
+                            </a>
+                        </li>
+                        <li>
+                            <a href="{{ route('admin.donasi.non-program') }}"
+                               class="flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-medium
+                                      {{ request()->routeIs('admin.donasi.non-program') ? 'text-primary-700' : 'text-gray-500 hover:text-gray-700 hover:bg-gray-50' }}">
+                                Donasi Umum
+                            </a>
+                        </li>
+                    </ul>
+                </li>
+
             </ul>
         </div>
 

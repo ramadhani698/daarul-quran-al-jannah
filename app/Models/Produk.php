@@ -53,7 +53,7 @@ class Produk extends Model
 
     public function getWaLinkAttribute(): string
     {
-        $nomor = '6285885428128';
+        $nomor = config('services.whatsapp.admin_number', '6285885428128');
         $pesan = "Halo Admin Daqu Store, saya ingin memesan {$this->nama}";
 
         return "https://wa.me/{$nomor}?text=" . urlencode($pesan);
