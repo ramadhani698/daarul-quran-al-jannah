@@ -1,29 +1,28 @@
-<x-app-layout>
-    <x-slot name="header">
-        <h2 class="font-semibold text-xl text-gray-800 leading-tight">
-            {{ __('Profile') }}
-        </h2>
-    </x-slot>
+@extends('backend.layouts')
 
-    <div class="py-12">
-        <div class="max-w-7xl mx-auto sm:px-6 lg:px-8 space-y-6">
-            <div class="p-4 sm:p-8 bg-white shadow sm:rounded-lg">
-                <div class="max-w-xl">
-                    @include('profile.partials.update-profile-information-form')
-                </div>
-            </div>
+@section('title', 'Pengaturan Profil')
 
-            <div class="p-4 sm:p-8 bg-white shadow sm:rounded-lg">
-                <div class="max-w-xl">
-                    @include('profile.partials.update-password-form')
-                </div>
-            </div>
+@section('content')
 
-            <div class="p-4 sm:p-8 bg-white shadow sm:rounded-lg">
-                <div class="max-w-xl">
-                    @include('profile.partials.delete-user-form')
-                </div>
-            </div>
-        </div>
+<div class="flex items-center justify-between mb-8 pb-5 border-b border-gray-100">
+    <div>
+        <h1 class="text-3xl font-bold text-gray-800">Pengaturan Profil</h1>
+        <p class="text-base text-gray-400 mt-1">Perbarui informasi akun dan password</p>
     </div>
-</x-app-layout>
+</div>
+
+<div class="space-y-6 max-w-2xl">
+    <div class="rounded-2xl border border-gray-100 shadow-sm bg-white p-6">
+        @include('profile.partials.update-profile-information-form')
+    </div>
+
+    <div class="rounded-2xl border border-gray-100 shadow-sm bg-white p-6">
+        @include('profile.partials.update-password-form')
+    </div>
+
+    <div class="rounded-2xl border border-red-100 shadow-sm bg-white p-6">
+        @include('profile.partials.delete-user-form')
+    </div>
+</div>
+
+@endsection
