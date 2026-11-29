@@ -1,107 +1,51 @@
 @extends('backend.layouts')
-
 @section('title', 'Tambah Kategori Ekstrakurikuler')
-
 @section('content')
 
-<!-- Header -->
-<section class="content-header">
-    <div class="container-fluid">
+<div class="flex items-center justify-between mb-6">
+    <div>
+        <h1 class="text-2xl font-bold text-gray-800">Tambah Kategori Ekstrakurikuler</h1>
+        <p class="text-sm text-gray-500 mt-0.5">Tambahkan kategori baru</p>
+    </div>
+    <a href="{{ route('admin.extracurricular-categories.index') }}" class="flex items-center gap-2 px-4 py-2 rounded-xl border border-gray-200 text-gray-700 text-sm font-medium hover:bg-gray-50 transition-colors">
+        <x-lucide-arrow-left class="w-4 h-4" />
+        Kembali
+    </a>
+</div>
 
-        <div class="row mb-2">
-
-            <div class="col-sm-6">
-                <h1>Tambah Kategori Ekstrakurikuler</h1>
+<div class="rounded-2xl border border-gray-100 shadow-sm bg-white p-6">
+    <form action="{{ route('admin.extracurricular-categories.store') }}" method="POST">
+        @csrf
+        @if($errors->any())
+            <div class="bg-red-50 border border-red-200 text-red-700 p-4 rounded-xl flex items-center gap-2 text-sm mb-6">
+                <x-lucide-alert-circle class="w-4 h-4 shrink-0" />
+                Mohon periksa kembali form di bawah
             </div>
+        @endif
 
-            <div class="col-sm-6 text-right">
-
-                <a href="{{ route('admin.extracurricular-categories.index') }}"
-                   class="btn btn-secondary">
-
-                    <i class="fas fa-arrow-left"></i>
-                    Kembali
-
-                </a>
-
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Nama Kategori <span class="text-red-500">*</span></label>
+                <input type="text" name="name" value="{{ old('name') }}"
+                       class="w-full px-3 py-2 border @error('name') border-red-300 focus:ring-red-500 @else border-gray-200 focus:ring-primary-500 @enderror rounded-lg text-sm focus:outline-none focus:ring-2 focus:border-transparent"
+                       placeholder="Contoh: Seni, Beladiri, Kesehatan">
+                <x-form.error name="name" />
             </div>
-
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Urutan</label>
+                <input type="number" name="order" value="{{ old('order', 0) }}" min="0"
+                       class="w-full px-3 py-2 border border-gray-200 focus:ring-primary-500 rounded-lg text-sm focus:outline-none focus:ring-2 focus:border-transparent">
+                <x-form.error name="order" />
+            </div>
         </div>
 
-    </div>
-</section>
-
-<!-- Main Content -->
-<section class="content">
-    <div class="container-fluid">
-
-        <div class="card card-primary card-outline">
-
-            <div class="card-header">
-                <h3 class="card-title">
-                    Form Tambah Kategori
-                </h3>
-            </div>
-
-            <form action="{{ route('admin.extracurricular-categories.store') }}"
-                  method="POST">
-
-                @csrf
-
-                <div class="card-body">
-
-                    {{-- Nama Kategori --}}
-                    <div class="form-group">
-                        <label>Nama Kategori</label>
-
-                        <input type="text"
-                               name="name"
-                               value="{{ old('name') }}"
-                               class="form-control @error('name') is-invalid @enderror"
-                               placeholder="Contoh: Seni, Beladiri, Kesehatan">
-
-                        @error('name')
-                            <div class="invalid-feedback">
-                                {{ $message }}
-                            </div>
-                        @enderror
-                    </div>
-
-                    {{-- Urutan --}}
-                    <div class="form-group">
-                        <label>Urutan</label>
-
-                        <input type="number"
-                               name="order"
-                               value="{{ old('order', 0) }}"
-                               class="form-control @error('order') is-invalid @enderror">
-
-                        @error('order')
-                            <div class="invalid-feedback">
-                                {{ $message }}
-                            </div>
-                        @enderror
-                    </div>
-
-                </div>
-
-                <div class="card-footer text-right">
-
-                    <button type="submit"
-                            class="btn btn-primary">
-
-                        <i class="fas fa-save"></i>
-                        Simpan Kategori
-
-                    </button>
-
-                </div>
-
-            </form>
-
+        <div class="flex items-center gap-3 mt-6 pt-6 border-t border-gray-100">
+            <button type="submit" class="flex items-center gap-2 px-4 py-2 rounded-xl bg-primary-600 hover:bg-primary-700 text-white text-sm font-medium transition-colors">
+                <x-lucide-save class="w-4 h-4" />
+                Simpan Kategori
+            </button>
+            <a href="{{ route('admin.extracurricular-categories.index') }}" class="px-4 py-2 rounded-xl border border-gray-200 text-gray-700 text-sm font-medium hover:bg-gray-50 transition-colors">Batal</a>
         </div>
-
-    </div>
-</section>
-
+    </form>
+</div>
 @endsection
