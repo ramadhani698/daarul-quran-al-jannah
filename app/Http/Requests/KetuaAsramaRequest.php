@@ -23,9 +23,9 @@ class KetuaAsramaRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'nama_asrama' => 'required|string|max:100',
-            'nama_ketua' => 'required|string|max:100',
-            'icon' => 'required|string|max:10',
+            'nama_asrama' => 'required|string|max:500',
+            'nama_ketua' => 'required|string|max:500',
+            'icon' => 'required|string|max:50',
             'urutan' => 'required|integer|min:0',
             'aktif' => 'boolean',
         ];
