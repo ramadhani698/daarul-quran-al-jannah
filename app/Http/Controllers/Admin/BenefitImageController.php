@@ -2,125 +2,65 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Constants\StorageConstants;
 use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
 use App\Http\Requests\BenefitImageRequest;
 use App\Models\BenefitImage;
-
+use App\Services\MediaUploadService;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\View\View;
 
 class BenefitImageController extends Controller
 {
     /**
-     * Display a listing of the resource.
+     * @param MediaUploadService $mediaUploadService
      */
-    public function index()
+    public function __construct(
+        protected MediaUploadService $mediaUploadService
+    ) {}
+
+    /**
+     * Tampilkan halaman pengelolaan 3 foto kolase benefit (posisi kiri, tengah, kanan).
+     *
+     * @return View
+     */
+    public function manage(): View
     {
-        //
+        $images = BenefitImage::all()->keyBy('position');
+
+        return view('backend.benefit-image.create', compact('images'));
     }
 
     /**
-     * Show the form for creating a new resource.
+     * Unggah atau perbarui gambar kolase benefit per posisi dan hapus gambar lama jika diganti.
+     *
+     * @param BenefitImageRequest $request
+     * @return RedirectResponse
      */
-    public function manage() {
-        $images = BenefitImage::all() ->keyBy('position');
-        return view( 'backend.benefit-image.create', compact('images') );
-        
-    }
-
-    public function storeOrUpdate(BenefitImageRequest $request)
+    public function storeOrUpdate(BenefitImageRequest $request): RedirectResponse
     {
-        $positions = ['left', 'center', 'right'];
+        $positions = [
+            'left'   => $request->file('left_image'),
+            'center' => $request->file('center_image'),
+            'right'  => $request->file('right_image'),
+        ];
 
-        foreach ($positions as $position) {
-
-            $fieldName = $position . '_image';
-
-            if (! $request->hasFile($fieldName)) {
+        foreach ($positions as $position => $file) {
+            if (! $file) {
                 continue;
             }
 
-            $existingImage = BenefitImage::where(
-                'position',
-                $position
-            )->first();
+            $existing = BenefitImage::where('position', $position)->first();
+            $newPath  = $this->mediaUploadService->replace($existing?->image, $file, StorageConstants::PATH_BENEFIT_IMAGES);
 
-            $imagePath = $request->file($fieldName)
-                ->store('benefit-images', 'public');
-
-            if ($existingImage) {
-
-                Storage::disk('public')
-                    ->delete($existingImage->image);
-
-                $existingImage->update([
-                    'image' => $imagePath,
-                ]);
-
-            } else {
-
-                BenefitImage::create([
-                    'position' => $position,
-                    'image' => $imagePath,
-                ]);
-
-            }
+            BenefitImage::updateOrCreate(
+                ['position' => $position],
+                ['image' => $newPath]
+            );
         }
 
         return redirect()
-            ->route('admin.benefit.index')
-            ->with(
-                'success',
-                'Gambar benefit berhasil diperbarui'
-            );
-    }
-
-    /**
-     * Store a newly created resource in storage.
-     */
-    public function store(BenefitImageRequest $request)
-    {
-        $validated = $request->validated();
-
-        $validated['image'] = $validated['image']
-            ->store('benefit-images', 'public');
-
-        BenefitImage::create($validated);
-
-        return redirect()
-            ->route('admin.benefit.index')
-            ->with('success', 'Benefit Berhasil Ditambahkan');
-    }
-
-    /**
-     * Display the specified resource.
-     */
-    public function show(string $id)
-    {
-        //
-    }
-
-    /**
-     * Show the form for editing the specified resource.
-     */
-    public function edit(string $id)
-    {
-        //
-    }
-
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(Request $request, string $id)
-    {
-        //
-    }
-
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy(string $id)
-    {
-        //
+            ->route('admin.benefit-image.manage')
+            ->with('success', flash_updated('Gambar benefit'));
     }
 }
