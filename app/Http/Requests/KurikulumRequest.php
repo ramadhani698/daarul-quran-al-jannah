@@ -4,6 +4,7 @@ namespace App\Http\Requests;
 
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
+use App\Constants\InfoAkademikConstants;
 
 class KurikulumRequest extends FormRequest
 {
@@ -23,13 +24,28 @@ class KurikulumRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'tipe' => ['required', 'in:kolom_kiri,kolom_kanan'],
+            'tipe' => ['required', 'in:' . implode(',', InfoAkademikConstants::ALL_KOLOM)],
             'judul' => ['required', 'string', 'max:255'],
             'poin_poin' => ['required', 'array', 'min:1'],
             'poin_poin.*' => ['required', 'string', 'max:500'],
             'urutan' => ['required', 'integer', 'min:1'],
         ];
     }
+
+    /**
+
+
+     * Dapatkan pesan kustom untuk aturan validasi yang ditentukan.
+
+
+     *
+
+
+     * @return array<string, string>
+
+
+     */
+
 
     public function messages(): array
     {

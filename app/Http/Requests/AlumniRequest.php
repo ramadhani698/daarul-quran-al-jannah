@@ -4,6 +4,8 @@ namespace App\Http\Requests;
 
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
+use App\Constants\StorageConstants;
+use App\Constants\AlumniConstants;
 
 class AlumniRequest extends FormRequest
 {
@@ -35,6 +37,21 @@ class AlumniRequest extends FormRequest
             'is_active'          => ['nullable', 'boolean'],
         ];
     }
+
+    /**
+
+
+     * Dapatkan pesan kustom untuk aturan validasi yang ditentukan.
+
+
+     *
+
+
+     * @return array<string, string>
+
+
+     */
+
 
     public function messages(): array
     {

@@ -18,10 +18,46 @@ class Stat extends Model
         'is_active' => 'boolean',
     ];
 
+    /**
+
+
+     * Scope query untuk memfilter Active.
+
+
+     *
+
+
+     * @param \Illuminate\Database\Eloquent\Builder $query
+
+
+     * @return \Illuminate\Database\Eloquent\Builder
+
+
+     */
+
+
     public function scopeActive($query)
     {
         return $query->where('is_active', true);
     }
+
+    /**
+
+
+     * Scope query untuk memfilter Ordered.
+
+
+     *
+
+
+     * @param \Illuminate\Database\Eloquent\Builder $query
+
+
+     * @return \Illuminate\Database\Eloquent\Builder
+
+
+     */
+
 
     public function scopeOrdered($query)
     {

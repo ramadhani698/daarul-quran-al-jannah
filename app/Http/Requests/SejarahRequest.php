@@ -38,6 +38,21 @@ class SejarahRequest extends FormRequest
         return $rules;
     }
 
+    /**
+
+
+     * Dapatkan pesan kustom untuk aturan validasi yang ditentukan.
+
+
+     *
+
+
+     * @return array<string, string>
+
+
+     */
+
+
     public function messages(): array
     {
         return [

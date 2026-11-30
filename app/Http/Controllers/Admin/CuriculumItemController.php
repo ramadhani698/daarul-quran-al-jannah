@@ -9,24 +9,21 @@ use App\Models\CuriculumItem;
 
 class CuriculumItemController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
-    public function index()
-    {
-        //
-    }
-
-    /**
-     * Show the form for creating a new resource.
+/**
+     * Tampilkan formulir pembuatan item kurikulum baru.
+     *
+     * @return \Illuminate\View\View
      */
     public function create()
     {
         return view('backend.curiculum.create-item');
     }
 
-    /**
-     * Store a newly created resource in storage.
+/**
+     * Simpan item kurikulum baru ke dalam database.
+     *
+     * @param \App\Http\Requests\CuriculumItemRequest $request
+     * @return \Illuminate\Http\RedirectResponse
      */
     public function store(CuriculumItemRequest $request)
     {
@@ -36,19 +33,14 @@ class CuriculumItemController extends Controller
 
         return redirect()
             ->route('admin.curiculum-section.index')
-            ->with('success', 'Data berhasil ditambahkan');
+            ->with('success', flash_created('Data kurikulum'));
     }
 
-    /**
-     * Display the specified resource.
-     */
-    public function show(string $id)
-    {
-        //
-    }
-
-    /**
-     * Show the form for editing the specified resource.
+/**
+     * Tampilkan formulir edit data item kurikulum.
+     *
+     * @param \App\Models\CuriculumItem $curiculumItem
+     * @return \Illuminate\View\View
      */
     public function edit(CuriculumItem $curiculumItem)
     {
@@ -57,8 +49,12 @@ class CuriculumItemController extends Controller
         return view('backend.curiculum.edit-item', compact('item'));
     }
 
-    /**
-     * Update the specified resource in storage.
+/**
+     * Perbarui judul, deskripsi, dan urutan item kurikulum.
+     *
+     * @param \App\Http\Requests\CuriculumItemRequest $request
+     * @param \App\Models\CuriculumItem $curiculumItem
+     * @return \Illuminate\Http\RedirectResponse
      */
     public function update(CuriculumItemRequest $request, CuriculumItem $curiculumItem)
     {
@@ -68,11 +64,14 @@ class CuriculumItemController extends Controller
 
         return redirect()
             ->route('admin.curiculum-section.index')
-            ->with('success', 'Data berhasil diperbarui');
+            ->with('success', flash_updated('Data kurikulum'));
     }
 
-    /**
-     * Remove the specified resource from storage.
+/**
+     * Hapus item kurikulum dari database.
+     *
+     * @param \App\Models\CuriculumItem $curiculumItem
+     * @return \Illuminate\Http\RedirectResponse
      */
     public function destroy(CuriculumItem $curiculumItem)
     {
@@ -80,6 +79,6 @@ class CuriculumItemController extends Controller
 
         return redirect()
             ->route('admin.curiculum-section.index')
-            ->with('success', 'Data berhasil dihapus');
+            ->with('success', flash_deleted('Data kurikulum'));
     }
 }

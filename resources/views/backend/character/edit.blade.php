@@ -1,149 +1,56 @@
 @extends('backend.layouts')
-
-@section('title', 'Edit Pendidikan Karakter Section')
-
+@section('title', 'Edit Karakter Santri Section')
 @section('content')
 
-    <section class="content-header">
-        <div class="container-fluid">
+<div class="flex items-center justify-between mb-6">
+    <div>
+        <h1 class="text-2xl font-bold text-gray-800">Edit Karakter Santri Section</h1>
+        <p class="text-sm text-gray-500 mt-0.5">Perbarui section karakter santri</p>
+    </div>
+    <a href="{{ route('admin.character-section.index') }}" class="flex items-center gap-2 px-4 py-2 rounded-xl border border-gray-200 text-gray-700 text-sm font-medium hover:bg-gray-50 transition-colors">
+        <x-lucide-arrow-left class="w-4 h-4" />
+        Kembali
+    </a>
+</div>
 
-            <div class="row mb-2">
-
-                <div class="col-sm-6">
-                    <h1>Edit Pendidikan Karakter Section</h1>
-                </div>
-
-                <div class="col-sm-6 text-right">
-
-                    <a href="{{ route('admin.character-section.index') }}"
-                       class="btn btn-secondary">
-
-                        <i class="fas fa-arrow-left"></i>
-                        Kembali
-
-                    </a>
-
-                </div>
-
+<div class="rounded-2xl border border-gray-100 shadow-sm bg-white p-6">
+    <form action="{{ route('admin.character-section.update', $characterSection->id) }}" method="POST">
+        @csrf @method('PUT')
+        @if($errors->any())
+            <div class="bg-red-50 border border-red-200 text-red-700 p-4 rounded-xl flex items-center gap-2 text-sm mb-6">
+                <x-lucide-alert-circle class="w-4 h-4 shrink-0" />
+                Mohon periksa kembali form di bawah
             </div>
+        @endif
 
-        </div>
-    </section>
-
-    <section class="content">
-        <div class="container-fluid">
-
-            <div class="card shadow-sm">
-
-                <div class="card-header">
-
-                    <h3 class="card-title mb-0">
-                        Form Edit Pendidikan Karakter Section
-                    </h3>
-
-                </div>
-
-                <form action="{{ route('admin.character-section.update', $characterSection->id) }}"
-                      method="POST">
-
-                    @csrf
-                    @method('PUT')
-
-                    <div class="card-body">
-
-                        {{-- Section Title --}}
-                        <div class="form-group">
-
-                            <label>
-                                Judul Section
-                                <span class="text-danger">*</span>
-                            </label>
-
-                            <input
-                                type="text"
-                                name="section_title"
-                                class="form-control @error('section_title') is-invalid @enderror"
-                                value="{{ old('section_title', $characterSection->section_title) }}"
-                                placeholder="Masukkan judul section">
-
-                            @error('section_title')
-
-                                <div class="invalid-feedback">
-                                    {{ $message }}
-                                </div>
-
-                            @enderror
-
-                        </div>
-
-                        {{-- Content Title --}}
-                        <div class="form-group">
-
-                            <label>
-                                Judul Konten
-                                <span class="text-danger">*</span>
-                            </label>
-
-                            <input
-                                type="text"
-                                name="title"
-                                class="form-control @error('title') is-invalid @enderror"
-                                value="{{ old('title', $characterSection->title) }}"
-                                placeholder="Masukkan judul konten">
-
-                            @error('title')
-
-                                <div class="invalid-feedback">
-                                    {{ $message }}
-                                </div>
-
-                            @enderror
-
-                        </div>
-
-                        {{-- Description --}}
-                        <div class="form-group">
-
-                            <label>
-                                Deskripsi
-                                <span class="text-danger">*</span>
-                            </label>
-
-                            <textarea
-                                name="description"
-                                rows="8"
-                                class="form-control @error('description') is-invalid @enderror"
-                                placeholder="Masukkan deskripsi">{{ old('description', $characterSection->description) }}</textarea>
-
-                            @error('description')
-
-                                <div class="invalid-feedback">
-                                    {{ $message }}
-                                </div>
-
-                            @enderror
-
-                        </div>
-
-                    </div>
-
-                    <div class="card-footer text-right">
-
-                        <button type="submit"
-                                class="btn btn-primary">
-
-                            <i class="fas fa-save"></i>
-                            Update
-
-                        </button>
-
-                    </div>
-
-                </form>
-
+        <div class="space-y-5">
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Judul Section <span class="text-red-500">*</span></label>
+                <input type="text" name="section_title" value="{{ old('section_title', $characterSection->section_title) }}"
+                       class="w-full px-3 py-2 border @error('section_title') border-red-300 focus:ring-red-500 @else border-gray-200 focus:ring-primary-500 @enderror rounded-lg text-sm focus:outline-none focus:ring-2 focus:border-transparent">
+                <x-form.error name="section_title" />
             </div>
-
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Judul <span class="text-red-500">*</span></label>
+                <input type="text" name="title" value="{{ old('title', $characterSection->title) }}"
+                       class="w-full px-3 py-2 border @error('title') border-red-300 focus:ring-red-500 @else border-gray-200 focus:ring-primary-500 @enderror rounded-lg text-sm focus:outline-none focus:ring-2 focus:border-transparent">
+                <x-form.error name="title" />
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Deskripsi</label>
+                <textarea name="description" rows="4"
+                          class="w-full px-3 py-2 border border-gray-200 focus:ring-primary-500 rounded-lg text-sm focus:outline-none focus:ring-2 focus:border-transparent">{{ old('description', $characterSection->description) }}</textarea>
+                <x-form.error name="description" />
+            </div>
         </div>
-    </section>
 
+        <div class="flex items-center gap-3 mt-6 pt-6 border-t border-gray-100">
+            <button type="submit" class="flex items-center gap-2 px-4 py-2 rounded-xl bg-primary-600 hover:bg-primary-700 text-white text-sm font-medium transition-colors">
+                <x-lucide-save class="w-4 h-4" />
+                Update
+            </button>
+            <a href="{{ route('admin.character-section.index') }}" class="px-4 py-2 rounded-xl border border-gray-200 text-gray-700 text-sm font-medium hover:bg-gray-50 transition-colors">Batal</a>
+        </div>
+    </form>
+</div>
 @endsection

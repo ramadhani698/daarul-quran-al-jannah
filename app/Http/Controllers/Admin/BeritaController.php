@@ -2,46 +2,62 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Constants\PaginationConstants;
+use App\Constants\StorageConstants;
 use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
 use App\Http\Requests\BeritaRequest;
 use App\Models\Berita;
+use App\Services\MediaUploadService;
+use App\Traits\HandlesToggleActive;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Support\Facades\Storage;
+use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 class BeritaController extends Controller
 {
+    use HandlesToggleActive;
+
     /**
-     * Display a listing of the resource.
+     * @param MediaUploadService $mediaUploadService
      */
-    public function index(Request $request)
+    public function __construct(
+        protected MediaUploadService $mediaUploadService
+    ) {}
+
+    /**
+     * Tampilkan daftar artikel berita dengan filter pencarian dan status publikasi.
+     *
+     * @param Request $request
+     * @return View
+     */
+    public function index(Request $request): View
     {
         $query = Berita::latest('tanggal_publish');
 
-        // filter pencarian
         if ($request->filled('q')) {
             $query->where('judul', 'like', '%' . $request->q . '%');
         }
 
-        // filter status
         if ($request->filled('status')) {
             $query->where('status', $request->status);
         }
 
-        $beritas = $query->paginate(10)->withQueryString();
-        
+        $beritas = $query->paginate(PaginationConstants::ADMIN_BERITA)->withQueryString();
+
         $stats = [
-            'total' => Berita::count(),
-            'terbit' => Berita::where('status', 'terbit')->count(),
-            'draf' => Berita::where('status', 'draf')->count(),
+            'total'  => Berita::count(),
+            'terbit' => Berita::published()->count(),
+            'draf'   => Berita::draft()->count(),
         ];
 
         return view('backend.berita.index', compact('beritas', 'stats'));
     }
 
     /**
-     * Show the form for creating a new resource.
+     * Tampilkan formulir pembuatan artikel berita baru.
+     *
+     * @return View
      */
     public function create(): View
     {
@@ -49,74 +65,82 @@ class BeritaController extends Controller
     }
 
     /**
-     * Store a newly created resource in storage.
+     * Simpan artikel berita baru, buat slug unik, dan simpan cover gambar ke storage publik.
+     *
+     * @param BeritaRequest $request
+     * @return RedirectResponse
      */
     public function store(BeritaRequest $request): RedirectResponse
     {
         $data = $request->validated();
 
-        if($request->hasFile('gambar')) {
-            $data['gambar'] = $request->file('gambar')->store('berita', 'public');
+        if ($request->hasFile('gambar')) {
+            $data['gambar'] = $this->mediaUploadService->replace(null, $request->file('gambar'), StorageConstants::PATH_BERITA);
         }
 
         Berita::create($data);
 
         return redirect()
             ->route('admin.berita.index')
-            ->with('success', 'Berita berhasil ditambahkan');
+            ->with('success', flash_created('Berita'));
     }
 
     /**
-     * Display the specified resource.
+     * Tampilkan formulir penyuntingan artikel berita.
+     *
+     * @param Berita $berita
+     * @return View
      */
-    public function show(string $id)
+    public function edit(Berita $berita): View
     {
-        //
+        return view('backend.berita.edit', compact('berita'));
     }
 
     /**
-     * Show the form for editing the specified resource.
+     * Perbarui isi artikel berita dan ganti berkas cover gambar jika diunggah berkas baru.
+     *
+     * @param BeritaRequest $request
+     * @param Berita $berita
+     * @return RedirectResponse
      */
-    public function edit(Berita $beritum): View
-    {
-        return view('backend.berita.edit', ['berita' => $beritum]);
-    }
-
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(BeritaRequest $request, Berita $beritum): RedirectResponse
+    public function update(BeritaRequest $request, Berita $berita): RedirectResponse
     {
         $data = $request->validated();
-    
-            if ($request->hasFile('gambar')) {
-                // Hapus gambar lama
-                if ($beritum->gambar) {
-                    Storage::disk('public')->delete($beritum->gambar);
-                }
-                $data['gambar'] = $request->file('gambar')->store('berita', 'public');
-            }
-    
-            $beritum->update($data);
-    
-            return redirect()
-                ->route('admin.berita.index')
-                ->with('success', 'Berita berhasil diperbarui.');
+
+        if ($request->hasFile('gambar')) {
+            $data['gambar'] = $this->mediaUploadService->replace($berita->gambar, $request->file('gambar'), StorageConstants::PATH_BERITA);
+        }
+
+        $berita->update($data);
+
+        return redirect()
+            ->route('admin.berita.index')
+            ->with('success', flash_updated('Berita'));
     }
 
     /**
-     * Remove the specified resource from storage.
+     * Hapus artikel berita (berkas gambar dihapus otomatis oleh MediaCleanupObserver).
+     *
+     * @param Berita $berita
+     * @return RedirectResponse
      */
-    public function destroy(Berita $beritum): RedirectResponse
+    public function destroy(Berita $berita): RedirectResponse
     {
-        if ($beritum->gambar) {
-            Storage::disk('public')->delete($beritum->gambar);
-        }
- 
-        $beritum->delete();
- 
+        $berita->delete();
+
         return redirect()
             ->route('admin.berita.index')
-            ->with('success', 'Berita berhasil dihapus.');
+            ->with('success', flash_deleted('Berita'));
+    }
+
+    /**
+     * Ganti status publikasi berita (terbit/draf) secara instan via AJAX.
+     *
+     * @param Berita $berita
+     * @return JsonResponse
+     */
+    public function toggleStatus(Berita $berita): JsonResponse
+    {
+        return $this->toggleActiveStatus($berita, 'status');
     }
 }

@@ -2,130 +2,150 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Constants\PaginationConstants;
+use App\Constants\StorageConstants;
 use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
-use App\Models\Galeri;
 use App\Http\Requests\GaleriRequest;
-use Illuminate\Support\Facades\Storage;
-
+use App\Models\Galeri;
+use App\Services\MediaUploadService;
+use App\Traits\HandlesReorder;
+use App\Traits\HandlesToggleActive;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\View\View;
 
 class GaleriController extends Controller
 {
+    use HandlesReorder, HandlesToggleActive;
+
     /**
-     * Display a listing of the resource.
+     * @param MediaUploadService $mediaUploadService
      */
-    public function index()
+    public function __construct(
+        protected MediaUploadService $mediaUploadService
+    ) {}
+
+    /**
+     * Tampilkan daftar galeri foto umum pesantren terurut dan terpaginasi.
+     *
+     * @return View
+     */
+    public function index(): View
     {
-        $galeris = Galeri::orderBy('urutan')->orderBy('created_at', 'desc')->paginate(12);
+        $galeris = Galeri::orderBy('urutan')
+            ->latest()
+            ->paginate(PaginationConstants::ADMIN_GALERI);
 
         return view('backend.galeri.index', compact('galeris'));
     }
 
     /**
-     * Show the form for creating a new resource.
+     * Tampilkan formulir penambahan foto galeri baru.
+     *
+     * @return View
      */
-    public function create()
+    public function create(): View
     {
         return view('backend.galeri.create');
     }
 
     /**
-     * Store a newly created resource in storage.
+     * Unggah foto baru ke galeri umum dan simpan metadatanya ke database.
+     *
+     * @param GaleriRequest $request
+     * @return RedirectResponse
      */
-    public function store(GaleriRequest $request)
+    public function store(GaleriRequest $request): RedirectResponse
     {
         $data = $request->validated();
 
         if ($request->hasFile('foto')) {
-            $data['foto'] = $request->file('foto')->store('galeri', 'public');
+            $data['foto'] = $this->mediaUploadService->replace(null, $request->file('foto'), StorageConstants::PATH_GALERI);
         }
+
+        $data['urutan'] = (Galeri::max('urutan') ?? 0) + 1;
 
         Galeri::create($data);
 
         return redirect()
             ->route('admin.galeri.index')
-            ->with('success', 'Foto galeri berhasil dibuat');
+            ->with('success', flash_created('Foto galeri'));
     }
 
     /**
-     * Display the specified resource.
+     * Tampilkan formulir edit informasi foto galeri umum.
+     *
+     * @param Galeri $galeri
+     * @return View
      */
-    public function show(string $id)
-    {
-        //
-    }
-
-    /**
-     * Show the form for editing the specified resource.
-     */
-    public function edit(Galeri $galeri)
+    public function edit(Galeri $galeri): View
     {
         return view('backend.galeri.edit', compact('galeri'));
     }
 
     /**
-     * Update the specified resource in storage.
+     * Perbarui informasi galeri dan ganti foto jika ada berkas baru yang diunggah.
+     *
+     * @param GaleriRequest $request
+     * @param Galeri $galeri
+     * @return RedirectResponse
      */
-    public function update(GaleriRequest $request, Galeri $galeri)
+    public function update(GaleriRequest $request, Galeri $galeri): RedirectResponse
     {
         $data = $request->validated();
 
+        if (!isset($data['urutan']) || is_null($data['urutan'])) {
+            unset($data['urutan']);
+        }
+
         if ($request->hasFile('foto')) {
-            // hapus foto lama
-            if ($galeri->foto && Storage::disk('public')->exists($galeri->foto)) {
-                Storage::disk('public')->delete($galeri->foto);
-            }
-            // upload foto baru
-            $data['foto'] = $request->file('foto')->store('galeri', 'public');
-        } else {
-            // pertahankan foto lama
-            unset($data['foto']);
+            $data['foto'] = $this->mediaUploadService->replace($galeri->foto, $request->file('foto'), StorageConstants::PATH_GALERI);
         }
 
         $galeri->update($data);
 
         return redirect()
             ->route('admin.galeri.index')
-            ->with('success', 'Foto galeri berhasil diperbarui');
+            ->with('success', flash_updated('Foto galeri'));
     }
 
     /**
-     * Remove the specified resource from storage.
+     * Hapus data foto galeri (berkas fisik dihapus otomatis oleh MediaCleanupObserver).
+     *
+     * @param Galeri $galeri
+     * @return RedirectResponse
      */
-    public function destroy(Galeri $galeri)
+    public function destroy(Galeri $galeri): RedirectResponse
     {
-        if ($galeri->foto && Storage::disk('public')->exists($galeri->foto)) {
-            Storage::disk('public')->delete($galeri->foto);
-        }
-
         $galeri->delete();
 
         return redirect()
             ->route('admin.galeri.index')
-            ->with('success', 'Foto galeri berhasil dihapus');
+            ->with('success', flash_deleted('Foto galeri'));
     }
 
-    public function updateOrder(Request $request)
+    /**
+     * Perbarui urutan tampilan galeri foto via AJAX drag-and-drop.
+     *
+     * @param Request $request
+     * @return JsonResponse
+     */
+    public function updateOrder(Request $request): JsonResponse
     {
-        $request->validate([
-            'orders'   => ['required', 'array'],
-            'orders.*' => ['integer', 'exists:galeris,id'],
-        ]);
-
-        foreach ($request->orders as $urutan => $id) {
-            Galeri::where('id', $id)->update(['urutan' => $urutan + 1]);
-        }
+        $this->reorderModels(Galeri::class, $request->input('order', []), 'urutan');
 
         return response()->json(['success' => true]);
     }
 
-    public function toggleActive(Galeri $galeri)
+    /**
+     * Ganti status aktif/sembunyi foto galeri secara instan via AJAX.
+     *
+     * @param Galeri $galeri
+     * @return JsonResponse
+     */
+    public function toggleActive(Galeri $galeri): JsonResponse
     {
-        $galeri->update(['is_active' => !$galeri->is_active]);
-
-        return response()->json([
-            'success'   => true,
-            'is_active' => $galeri->is_active,
-        ]);
+        return $this->toggleActiveStatus($galeri, 'is_active');
     }
 }

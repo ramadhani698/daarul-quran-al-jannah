@@ -2,101 +2,96 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Constants\StorageConstants;
 use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
 use App\Http\Requests\CharacterCarouselRequest;
 use App\Models\CharacterCarousel;
-
+use App\Services\MediaUploadService;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\View\View;
 
 class CharacterCarouselController extends Controller
 {
     /**
-     * Display a listing of the resource.
+     * @param MediaUploadService $mediaUploadService
      */
-    public function index()
-    {
-        //
-    }
+    public function __construct(
+        protected MediaUploadService $mediaUploadService
+    ) {}
 
     /**
-     * Show the form for creating a new resource.
+     * Tampilkan formulir penambahan slider item pada section pendidikan karakter.
+     *
+     * @return View
      */
-    public function create()
+    public function create(): View
     {
         return view('backend.character.create-carousel');
     }
 
     /**
-     * Store a newly created resource in storage.
+     * Unggah gambar dan simpan slider item pendidikan karakter baru.
+     *
+     * @param CharacterCarouselRequest $request
+     * @return RedirectResponse
      */
-    public function store(CharacterCarouselRequest $request)
+    public function store(CharacterCarouselRequest $request): RedirectResponse
     {
         $data = $request->validated();
+        $data['image'] = $this->mediaUploadService->replace(null, $request->file('image'), StorageConstants::PATH_CHARACTER_CAROUSEL);
 
-        $data['image'] = $request->file('image')
-            ->store('character-carousel', 'public');
-
-        $data['is_active'] = $request->boolean('is_active');
+        $maxOrder = CharacterCarousel::max('order') ?? 0;
+        $data['order'] = $maxOrder + 1;
 
         CharacterCarousel::create($data);
 
-        return redirect()
-            ->route('admin.character-section.index')
-            ->with('success', 'Data Pendidikan Berakter Berhasil disimpan');
+        return redirect()->route('admin.character-section.index')
+            ->with('success', flash_created('Pendidikan Berkarakter'));
     }
 
     /**
-     * Display the specified resource.
+     * Tampilkan formulir edit slider item pendidikan karakter.
+     *
+     * @param CharacterCarousel $characterCarousel
+     * @return View
      */
-    public function show(string $id)
-    {
-        //
-    }
-
-    /**
-     * Show the form for editing the specified resource.
-     */
-    public function edit(CharacterCarousel $characterCarousel)
+    public function edit(CharacterCarousel $characterCarousel): View
     {
         return view('backend.character.edit-carousel', compact('characterCarousel'));
     }
 
     /**
-     * Update the specified resource in storage.
+     * Perbarui slider item pendidikan karakter dan bersihkan file gambar lama jika diganti.
+     *
+     * @param CharacterCarouselRequest $request
+     * @param CharacterCarousel $characterCarousel
+     * @return RedirectResponse
      */
-    public function update(CharacterCarouselRequest $request, CharacterCarousel $characterCarousel)
+    public function update(CharacterCarouselRequest $request, CharacterCarousel $characterCarousel): RedirectResponse
     {
         $data = $request->validated();
 
         if ($request->hasFile('image')) {
-
-            Storage::disk('public')->delete($characterCarousel->image);
-
-            $data['image'] = $request->file('image')
-                ->store('character-carousel', 'public');
+            $data['image'] = $this->mediaUploadService->replace($characterCarousel->image, $request->file('image'), StorageConstants::PATH_CHARACTER_CAROUSEL);
         }
-
-        $data['is_active'] = $request->boolean('is_active');
 
         $characterCarousel->update($data);
 
-        return redirect()
-            ->route('admin.character-section.index')
-            ->with('success', 'Data Pendidikan Berakter Berhasil disimpan');
+        return redirect()->route('admin.character-section.index')
+            ->with('success', flash_updated('Pendidikan Berkarakter'));
     }
 
     /**
-     * Remove the specified resource from storage.
+     * Hapus slider item pendidikan karakter (gambar dihapus otomatis oleh MediaCleanupObserver).
+     *
+     * @param CharacterCarousel $characterCarousel
+     * @return RedirectResponse
      */
-    public function destroy(CharacterCarousel $characterCarousel)
+    public function destroy(CharacterCarousel $characterCarousel): RedirectResponse
     {
-        Storage::disk('public')->delete($characterCarousel->image); 
-    
         $characterCarousel->delete();
 
-        return redirect()
-            ->route('admin.character-section.index')
-            ->with('success', 'Data Pendidikan Berakter Berhasil dihapus');
+        return redirect()->route('admin.character-section.index')
+            ->with('success', flash_deleted('Pendidikan Berkarakter'));
     }
 }

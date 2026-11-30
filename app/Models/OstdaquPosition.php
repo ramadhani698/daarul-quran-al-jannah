@@ -21,15 +21,69 @@ class OstdaquPosition extends Model
         'aktif' => 'boolean',
     ];
 
+    /**
+
+
+     * Scope query untuk memfilter Aktif.
+
+
+     *
+
+
+     * @param \Illuminate\Database\Eloquent\Builder $query
+
+
+     * @return \Illuminate\Database\Eloquent\Builder
+
+
+     */
+
+
     public function scopeAktif($query)
     {
         return $query->where('aktif', true);
     }
 
+    /**
+
+
+     * Scope query untuk memfilter Ketua.
+
+
+     *
+
+
+     * @param \Illuminate\Database\Eloquent\Builder $query
+
+
+     * @return \Illuminate\Database\Eloquent\Builder
+
+
+     */
+
+
     public function scopeKetua($query)
     {
         return $query->where('tipe', 'ketua');
     }
+
+    /**
+
+
+     * Scope query untuk memfilter Anggota.
+
+
+     *
+
+
+     * @param \Illuminate\Database\Eloquent\Builder $query
+
+
+     * @return \Illuminate\Database\Eloquent\Builder
+
+
+     */
+
 
     public function scopeAnggota($query)
     {

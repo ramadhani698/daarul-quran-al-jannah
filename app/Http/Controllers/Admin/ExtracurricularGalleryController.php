@@ -2,56 +2,61 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Constants\StorageConstants;
 use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
+use App\Http\Requests\ExtracurricularGalleryRequest;
 use App\Models\Extracurricular;
 use App\Models\ExtracurricularGallery;
+use App\Services\MediaUploadService;
+use Illuminate\Http\RedirectResponse;
 
 class ExtracurricularGalleryController extends Controller
 {
     /**
-     * Upload multiple images for extracurricular
+     * @param MediaUploadService $mediaUploadService
      */
-    public function store(Request $request, Extracurricular $extracurricular)
+    public function __construct(
+        protected MediaUploadService $mediaUploadService
+    ) {}
+
+    /**
+     * Unggah foto dokumentasi ke galeri ekstrakurikuler terkait.
+     *
+     * @param ExtracurricularGalleryRequest $request
+     * @param Extracurricular $extracurricular
+     * @return RedirectResponse
+     */
+    public function store(ExtracurricularGalleryRequest $request, Extracurricular $extracurricular): RedirectResponse
     {
-        $request->validate([
-            'images'   => 'required',
-            'images.*' => 'image|mimes:jpg,jpeg,png,webp|max:10240',
-        ]);
+        $images = $request->file('image');
 
-        if ($request->hasFile('images')) {
+        if (! is_array($images)) {
+            $images = [$images];
+        }
 
-            foreach ($request->file('images') as $image) {
-
-                $path = $image->store('extracurricular/gallery', 'public');
-
-                ExtracurricularGallery::create([
-                    'extracurricular_id' => $extracurricular->id,
-                    'image' => $path,
-                ]);
-            }
+        foreach ($images as $image) {
+            $path = $this->mediaUploadService->replace(null, $image, StorageConstants::PATH_EXTRACURRICULAR);
+            $extracurricular->galleries()->create(['image' => $path]);
         }
 
         return redirect()
-            ->back()
-            ->with('success', 'Foto galeri berhasil ditambahkan.');
+            ->route('admin.extracurriculars.edit', $extracurricular)
+            ->with('success', flash_created('Foto galeri'));
     }
 
     /**
-     * Delete single gallery image
+     * Hapus rekaman foto galeri ekskul (berkas dihapus otomatis oleh MediaCleanupObserver).
+     *
+     * @param ExtracurricularGallery $gallery
+     * @return RedirectResponse
      */
-    public function destroy(ExtracurricularGallery $gallery)
+    public function destroy(ExtracurricularGallery $gallery): RedirectResponse
     {
-        // hapus file fisik
-        if ($gallery->image && Storage::disk('public')->exists($gallery->image)) {
-            Storage::disk('public')->delete($gallery->image);
-        }
-
+        $extracurricular = $gallery->extracurricular;
         $gallery->delete();
 
         return redirect()
-            ->back()
-            ->with('success', 'Foto berhasil dihapus.');
+            ->route('admin.extracurriculars.edit', $extracurricular)
+            ->with('success', flash_deleted('Foto galeri'));
     }
 }

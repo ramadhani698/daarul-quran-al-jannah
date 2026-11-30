@@ -3,95 +3,132 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
-use App\Models\Stat;
 use App\Http\Requests\StatRequest;
+use App\Models\Stat;
+use App\Traits\HandlesReorder;
+use App\Traits\HandlesToggleActive;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\View\View;
 
 class StatController extends Controller
 {
+    use HandlesReorder, HandlesToggleActive;
+
     /**
-     * Display a listing of the resource.
+     * Tampilkan daftar counter statistik (santri, pengajar, alumni, dll) terurut.
+     *
+     * @return View
      */
-    public function index()
+    public function index(): View
     {
         $stats = Stat::ordered()->get();
-
         return view('backend.stats.index', compact('stats'));
     }
 
     /**
-     * Show the form for creating a new resource.
+     * Tampilkan formulir penambahan counter statistik baru.
+     *
+     * @return View
      */
-    public function create()
+    public function create(): View
     {
-        $nextOrder = Stat::max('order') + 1;
-        return view('backend.stats.create', compact('nextOrder'));
+        return view('backend.stats.create');
     }
 
     /**
-     * Store a newly created resource in storage.
+     * Simpan angka dan label statistik baru ke database.
+     *
+     * @param StatRequest $request
+     * @return RedirectResponse
      */
-    public function store(StatRequest $request)
+    public function store(StatRequest $request): RedirectResponse
     {
-        $validated = $request->validated();
+        $maxOrder = Stat::max('order') ?? 0;
+        Stat::create([
+            ...$request->validated(),
+            'order'     => $maxOrder + 1,
+            'is_active' => $request->boolean('is_active', true),
+        ]);
 
-        $validated['is_active'] = $request->boolean('is_active');
-
-        Stat::create($validated);
-
-        return redirect()
-            ->route('admin.stats.index')
-            ->with('success', 'Statistik Berhasil Ditambahkan');
+        return redirect()->route('admin.stats.index')
+            ->with('success', flash_created('Statistik'));
     }
 
     /**
-     * Display the specified resource.
+     * Tampilkan formulir edit angka dan label statistik.
+     *
+     * @param Stat $stat
+     * @return View
      */
-    public function show(string $id)
-    {
-        //
-    }
-
-    /**
-     * Show the form for editing the specified resource.
-     */
-    public function edit(Stat $stat)
+    public function edit(Stat $stat): View
     {
         return view('backend.stats.edit', compact('stat'));
     }
 
     /**
-     * Update the specified resource in storage.
+     * Perbarui angka, label, dan status keaktifan counter statistik.
+     *
+     * @param StatRequest $request
+     * @param Stat $stat
+     * @return RedirectResponse
      */
-    public function update(StatRequest $request, Stat $stat)
+    public function update(StatRequest $request, Stat $stat): RedirectResponse
     {
-        $validated = $request->validated();
+        $data = $request->validated();
 
-        $validated['is_active'] = $request->boolean('is_active');
+        if (!isset($data['order']) || is_null($data['order'])) {
+            unset($data['order']);
+        }
 
-        $stat->update($validated);
+        $stat->update([
+            ...$data,
+            'is_active' => $request->boolean('is_active', true),
+        ]);
 
-        return redirect()
-            ->route('admin.stats.index')
-            ->with('success', 'Statistik Berhasil Diperbarui');
+        return redirect()->route('admin.stats.index')
+            ->with('success', flash_updated('Statistik'));
     }
 
     /**
-     * Remove the specified resource from storage.
+     * Hapus counter statistik dari database.
+     *
+     * @param Stat $stat
+     * @return RedirectResponse
      */
-    public function destroy(Stat $stat)
+    public function destroy(Stat $stat): RedirectResponse
     {
         $stat->delete();
 
-        return redirect()
-            ->route('admin.stats.index')
-            ->with('success', 'Statistik Berhasil Dihapus');
+        return redirect()->route('admin.stats.index')
+            ->with('success', flash_deleted('Statistik'));
     }
 
-    public function updateOrder(Request $request)
+    /**
+     * Perbarui urutan tampilan counter statistik via AJAX reorder.
+     *
+     * @param Request $request
+     * @return JsonResponse
+     */
+    public function updateOrder(Request $request): JsonResponse
     {
-        foreach ($request->order as $position => $id) {
-            Stat::where('id', $id)->update(['order' => $position + 1]);
-        }
+        $this->reorderModels(Stat::class, $request->input('order', []), 'order');
+
+        return response()->json([
+            'success' => true,
+            'message' => flash_reordered('statistik'),
+        ]);
+    }
+
+    /**
+     * Ganti status aktif statistik secara instan via AJAX.
+     *
+     * @param Stat $stat
+     * @return JsonResponse
+     */
+    public function toggleActive(Stat $stat): JsonResponse
+    {
+        return $this->toggleActiveStatus($stat, 'is_active');
     }
 }

@@ -3,26 +3,22 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Models\Agenda;
-use App\Models\Alumni;
-use App\Models\Berita;
-use App\Models\Evaluasi;
-use App\Models\InfoSantri;
-use App\Models\JadwalHarian;
-use App\Models\Kurikulum;
-use App\Models\Prestasi;
-use App\Models\Galeri;
-use App\Models\Produk;
 use App\Models\Donasi;
 use App\Models\ProgramDonasi;
-use Illuminate\Support\Facades\DB;
+use App\Services\DashboardStatsService;
 use App\Services\GoogleSheetService;
 use Carbon\Carbon;
+use Illuminate\Support\Facades\DB;
+use Illuminate\View\View;
 
 class DashboardController extends Controller
 {
-    public function index(GoogleSheetService $sheet)
+    /**
+     * Tampilkan dashboard admin dengan ringkasan statistik konten, pendaftaran, dan donasi.
+     */
+    public function index(DashboardStatsService $statsService, GoogleSheetService $sheet): View
     {
+        $summary = $statsService->getSummary();
         $now = now();
 
         // ================= PENDAFTARAN (Google Sheets) =================
@@ -66,35 +62,7 @@ class DashboardController extends Controller
             $pendaftarError = true;
         }
 
-        // ================= KONTEN WEBSITE =================
-        $stats = [
-            'berita' => [
-                'total'  => Berita::count(),
-                'terbit' => Berita::where('status', 'terbit')->count(),
-                'draf'   => Berita::where('status', 'draf')->count(),
-            ],
-
-            'akademik' => Kurikulum::count()
-                + JadwalHarian::count()
-                + Evaluasi::count()
-                + Prestasi::count()
-                + Agenda::count(),
-
-            'santri' => InfoSantri::count(),
-
-            'alumni' => [
-                'total'   => Alumni::count(),
-                'sebaran' => Alumni::where('tipe', 'sebaran')->count(),
-                'kiprah'  => Alumni::where('tipe', 'kiprah')->count(),
-            ],
-
-            'galeri' => Galeri::count(),
-
-            'produk' => Produk::count(),
-        ];
-
         // ================= DONASI =================
-        // Pending yang udah upload bukti = perlu aksi admin. Dipecah program / umum.
         $pending = DB::table('donasis')
             ->join('program_donasis', 'program_donasis.id', '=', 'donasis.program_donasi_id')
             ->where('donasis.status', 'pending')
@@ -112,11 +80,10 @@ class DashboardController extends Controller
             'pending'         => $pendingProgram + $pendingUmum,
             'terkumpul'       => (int) Donasi::where('status', 'verified')->sum('nominal'),
             'program_aktif'   => ProgramDonasi::where('is_active', true)
-                                    ->where('is_umum', false)
-                                    ->count(),
+                ->where('is_umum', false)
+                ->count(),
         ];
 
-        // Grafik per bulan: 6 bulan terakhir, bulan kosong tetap tampil 0
         $perBulan = Donasi::where('status', 'verified')
             ->where('created_at', '>=', $now->copy()->subMonths(5)->startOfMonth())
             ->get(['nominal', 'created_at'])
@@ -130,7 +97,6 @@ class DashboardController extends Controller
             $chartBulan['data'][]   = $perBulan[$m->format('Y-m')] ?? 0;
         }
 
-        // Grafik per kategori (join manual, jadi program yang ke-arsip tetap kehitung)
         $perKategori = DB::table('donasis')
             ->join('program_donasis', 'program_donasis.id', '=', 'donasis.program_donasi_id')
             ->join('kategori_donasis', 'kategori_donasis.id', '=', 'program_donasis.kategori_donasi_id')
@@ -144,15 +110,14 @@ class DashboardController extends Controller
             'data'   => $perKategori->values()->map(fn ($v) => (int) $v),
         ];
 
-        return view('backend.dashboard', compact(
-            'pendaftarStats', 'pendaftarError', 'stats',
-            'donasiStats', 'chartBulan', 'chartKategori'
+        return view('backend.dashboard', array_merge(
+            $summary,
+            compact('pendaftarStats', 'pendaftarError', 'donasiStats', 'chartBulan', 'chartKategori')
         ));
     }
 
     /**
      * Timestamp dari Google Sheet formatnya bisa beda-beda, jadi dicoba beberapa format.
-     * Kalau semua gagal, return null (baris dilewati di hitungan hari ini/bulan ini).
      */
     private function parseTanggal(?string $value): ?Carbon
     {

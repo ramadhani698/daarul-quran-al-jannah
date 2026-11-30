@@ -4,6 +4,8 @@ namespace App\Http\Requests;
 
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
+use App\Constants\StorageConstants;
+use App\Constants\BeritaConstants;
 
 class BeritaRequest extends FormRequest
 {
@@ -27,10 +29,25 @@ class BeritaRequest extends FormRequest
             'excerpt'         => ['required', 'string', 'max:500'],
             'konten'          => ['nullable', 'string'],
             'tanggal_publish' => ['required', 'date'],
-            'status'          => ['required', 'in:terbit,draf'],
-            'gambar'          => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            'status'          => ['required', 'in:' . implode(',', BeritaConstants::ALL_STATUSES)],
+            'gambar'          => ['nullable', 'image', 'mimes:' . StorageConstants::ALLOWED_IMAGE_MIMES, 'max:' . StorageConstants::MAX_COVER_SIZE_KB],
         ];
     }
+
+    /**
+
+
+     * Dapatkan pesan kustom untuk aturan validasi yang ditentukan.
+
+
+     *
+
+
+     * @return array<string, string>
+
+
+     */
+
 
     public function messages(): array
     {

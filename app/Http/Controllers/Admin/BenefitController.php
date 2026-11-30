@@ -13,8 +13,10 @@ use App\Models\BenefitImage;
 
 class BenefitController extends Controller
 {
-    /**
-     * Display a listing of the resource.
+/**
+     * Tampilkan daftar seluruh poin benefit/keunggulan pesantren.
+     *
+     * @return \Illuminate\View\View
      */
     public function index()
     {
@@ -27,16 +29,21 @@ class BenefitController extends Controller
         return view('backend.benefit.index', compact('items', 'images', 'imageCount'));
     }
 
-    /**
-     * Show the form for creating a new resource.
+/**
+     * Tampilkan formulir pembuatan poin benefit baru.
+     *
+     * @return \Illuminate\View\View
      */
     public function create()
     {
         return view('backend.benefit.create');
     }
 
-    /**
-     * Store a newly created resource in storage.
+/**
+     * Simpan data poin benefit baru ke dalam database.
+     *
+     * @param \App\Http\Requests\BenefitRequest $request
+     * @return \Illuminate\Http\RedirectResponse
      */
     public function store(BenefitRequest $request)
     {
@@ -44,27 +51,26 @@ class BenefitController extends Controller
 
         return redirect()
             ->route('admin.benefit.index')
-            ->with('success', 'Benefit Berhasil Ditambahkan.');
+            ->with('success', flash_created('Benefit'));
     }
 
-    /**
-     * Display the specified resource.
-     */
-    public function show(string $id)
-    {
-        //
-    }
-
-    /**
-     * Show the form for editing the specified resource.
+/**
+     * Tampilkan formulir edit poin benefit pesantren.
+     *
+     * @param \App\Models\Benefit $benefit
+     * @return \Illuminate\View\View
      */
     public function edit(Benefit $benefit)
     {
         return view('backend.benefit.edit', compact('benefit'));
     }
 
-    /**
-     * Update the specified resource in storage.
+/**
+     * Perbarui data judul dan deskripsi poin benefit.
+     *
+     * @param \App\Http\Requests\BenefitRequest $request
+     * @param \App\Models\Benefit $benefit
+     * @return \Illuminate\Http\RedirectResponse
      */
     public function update(BenefitRequest $request, Benefit $benefit)
     {
@@ -72,11 +78,14 @@ class BenefitController extends Controller
 
         return redirect()
             ->route('admin.benefit.index')
-            ->with('success', 'Benefit Berhasil Diupdate.');
+            ->with('success', flash_updated('Benefit'));
     }
 
-    /**
-     * Remove the specified resource from storage.
+/**
+     * Hapus poin benefit pesantren dari database.
+     *
+     * @param \App\Models\Benefit $benefit
+     * @return \Illuminate\Http\RedirectResponse
      */
     public function destroy(Benefit $benefit)
     {
@@ -84,6 +93,6 @@ class BenefitController extends Controller
 
         return redirect()
             ->route('admin.benefit.index')
-            ->with('success', 'Benefit Berhasil Dihapus.');
+            ->with('success', flash_deleted('Benefit'));
     }
 }

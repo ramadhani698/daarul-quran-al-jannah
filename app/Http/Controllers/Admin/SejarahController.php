@@ -10,8 +10,10 @@ use App\Http\Requests\SejarahRequest;
 
 class SejarahController extends Controller
 {
-    /**
-     * Display a listing of the resource.
+/**
+     * Tampilkan daftar konten sejarah pondok (kategori pesantren dan yayasan).
+     *
+     * @return \Illuminate\View\View
      */
     public function index()
     {
@@ -23,8 +25,10 @@ class SejarahController extends Controller
         ]);
     }
 
-    /**
-     * Show the form for creating a new resource.
+/**
+     * Tampilkan formulir pembuatan narasi sejarah pondok baru.
+     *
+     * @return \Illuminate\View\View
      */
     public function create(Request $request)
     {
@@ -39,8 +43,11 @@ class SejarahController extends Controller
         ]);
     }
 
-    /**
-     * Store a newly created resource in storage.
+/**
+     * Simpan narasi sejarah pondok/yayasan baru ke database.
+     *
+     * @param \App\Http\Requests\SejarahRequest $request
+     * @return \Illuminate\Http\RedirectResponse
      */
     public function store(SejarahRequest $request)
     {
@@ -48,19 +55,14 @@ class SejarahController extends Controller
 
         return redirect()
             ->route('admin.sejarah.index')
-            ->with('success', "Konten \"{$sejarah->judul}\" berhasil ditambahkan.");
+            ->with('success', flash_created("Konten \"{$sejarah->judul}\""));
     }
 
-    /**
-     * Display the specified resource.
-     */
-    public function show(string $id)
-    {
-        //
-    }
-
-    /**
-     * Show the form for editing the specified resource.
+/**
+     * Tampilkan formulir edit konten sejarah dan galeri foto carouselnya.
+     *
+     * @param \App\Models\Sejarah $sejarah
+     * @return \Illuminate\View\View
      */
     public function edit(Sejarah $sejarah)
     {
@@ -69,8 +71,12 @@ class SejarahController extends Controller
         return view('backend.sejarah.edit', compact('sejarah'));
     }
 
-    /**
-     * Update the specified resource in storage.
+/**
+     * Perbarui narasi dan judul sejarah pondok.
+     *
+     * @param \App\Http\Requests\SejarahRequest $request
+     * @param \App\Models\Sejarah $sejarah
+     * @return \Illuminate\Http\RedirectResponse
      */
     public function update(SejarahRequest $request, Sejarah $sejarah)
     {
@@ -78,14 +84,7 @@ class SejarahController extends Controller
 
         return redirect()
             ->route('admin.sejarah.index')
-            ->with('success', "Konten \"{$sejarah->judul}\" berhasil diperbarui.");
+            ->with('success', flash_updated("Konten \"{$sejarah->judul}\""));
        }
 
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy(string $id)
-    {
-        //
-    }
 }

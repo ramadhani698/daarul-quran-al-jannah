@@ -3,9 +3,17 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Attributes\ObservedBy;
+use App\Observers\MediaCleanupObserver;
 
+#[ObservedBy([MediaCleanupObserver::class])]
 class Alumni extends Model
 {
+    /**
+     * Kolom media yang dikelola oleh MediaCleanupObserver.
+     */
+    public string $mediaColumn = 'foto';
+
     protected $table = 'alumnis';
 
     protected $fillable = [
@@ -29,10 +37,40 @@ class Alumni extends Model
     ];
 
     // Scope tipe
+    /**
+
+     * Scope query untuk memfilter Sebaran.
+
+     *
+
+     * @param \Illuminate\Database\Eloquent\Builder $query
+
+     * @return \Illuminate\Database\Eloquent\Builder
+
+     */
+
     public function scopeSebaran($query)
     {
         return $query->where('tipe', 'sebaran');
     }
+
+    /**
+
+
+     * Scope query untuk memfilter Kiprah.
+
+
+     *
+
+
+     * @param \Illuminate\Database\Eloquent\Builder $query
+
+
+     * @return \Illuminate\Database\Eloquent\Builder
+
+
+     */
+
 
     public function scopeKiprah($query)
     {
@@ -40,12 +78,30 @@ class Alumni extends Model
     }
 
     // Scope aktif + urut
+    /**
+
+     * Scope query untuk memfilter Aktif.
+
+     *
+
+     * @param \Illuminate\Database\Eloquent\Builder $query
+
+     * @return \Illuminate\Database\Eloquent\Builder
+
+     */
+
     public function scopeAktif($query)
     {
         return $query->where('is_active', true)->orderBy('urutan');
     }
 
     // Helper URL foto
+    /**
+
+     * Accessor untuk atribut FotoUrl.
+
+     */
+
     public function getFotoUrlAttribute(): string
     {
         return $this->foto

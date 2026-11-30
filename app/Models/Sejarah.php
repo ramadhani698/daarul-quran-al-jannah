@@ -27,6 +27,16 @@ class Sejarah extends Model
     /**
      * Relasi ke gambar-gambar carousel, diurutkan sesuai kolom 'urutan'
      */
+    /**
+
+     * Relasi Eloquent untuk images.
+
+     *
+
+     * @return \Illuminate\Database\Eloquent\Relations\Relation
+
+     */
+
     public function images()
     {
         return $this->hasMany(SejarahImage::class)->orderBy('urutan');

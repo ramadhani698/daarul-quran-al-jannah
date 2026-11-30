@@ -4,6 +4,7 @@ namespace App\Http\Requests;
 
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
+use App\Constants\StorageConstants;
 
 class SejarahImageRequest extends FormRequest
 {
@@ -27,11 +28,26 @@ class SejarahImageRequest extends FormRequest
             'gambar' => [
                 $this->isMethod('post') ? 'required' : 'nullable',
                 'image',
-                'mimes:jpg,jpeg,png,webp',
-                'max:10240',
+                'mimes:' . StorageConstants::ALLOWED_IMAGE_MIMES,
+                'max:' . StorageConstants::MAX_IMAGE_SIZE_KB,
             ],
         ];
     }
+
+    /**
+
+
+     * Dapatkan pesan kustom untuk aturan validasi yang ditentukan.
+
+
+     *
+
+
+     * @return array<string, string>
+
+
+     */
+
 
     public function messages(): array
     {

@@ -1,131 +1,77 @@
-{{-- Judul --}}
-<div class="form-group">
-    <label>Judul <span class="text-danger">*</span></label>
-    <input
-        type="text"
-        name="judul"
-        class="form-control @error('judul') is-invalid @enderror"
-        value="{{ old('judul', $galeri->judul ?? '') }}"
-        placeholder="Masukkan judul foto"
-    >
-    @error('judul')
-        <div class="invalid-feedback">{{ $message }}</div>
-    @enderror
-</div>
+{{-- Tailwind pattern — reusable for create & edit --}}
+@csrf
+@isset($galeri) @method('PUT') @endisset
 
-{{-- Kategori --}}
-<div class="form-group">
-    <label>Kategori</label>
-    <input
-        type="text"
-        name="kategori"
-        class="form-control @error('kategori') is-invalid @enderror"
-        value="{{ old('kategori', $galeri->kategori ?? '') }}"
-        placeholder="Contoh: Kegiatan, Wisuda, Pramuka"
-    >
-    @error('kategori')
-        <div class="invalid-feedback">{{ $message }}</div>
-    @enderror
-</div>
+@if($errors->any())
+    <div class="bg-red-50 border border-red-200 text-red-700 p-4 rounded-xl flex items-center gap-2 text-sm mb-6">
+        <x-lucide-alert-circle class="w-4 h-4 shrink-0" />
+        Mohon periksa kembali form di bawah
+    </div>
+@endif
 
-{{-- Deskripsi --}}
-<div class="form-group">
-    <label>Deskripsi</label>
-    <textarea
-        name="deskripsi"
-        rows="3"
-        class="form-control @error('deskripsi') is-invalid @enderror"
-        placeholder="Keterangan singkat foto (opsional)"
-    >{{ old('deskripsi', $galeri->deskripsi ?? '') }}</textarea>
-    @error('deskripsi')
-        <div class="invalid-feedback">{{ $message }}</div>
-    @enderror
-</div>
-
-{{-- Foto --}}
-<div class="form-group">
-    <label>
-        Foto
-        @if(!isset($galeri))
-            <span class="text-danger">*</span>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+    <div class="md:col-span-2">
+        <label class="block text-sm font-medium text-gray-700 mb-1">
+            Foto @if(!isset($galeri))<span class="text-red-500">*</span>@endif
+        </label>
+        @if(isset($galeri) && $galeri->foto)
+            <img id="foto-preview" src="{{ asset('storage/' . $galeri->foto) }}" class="w-full max-h-48 object-cover rounded-xl mb-3">
+        @else
+            <img id="foto-preview" src="" class="w-full max-h-48 object-cover rounded-xl mb-3 hidden">
         @endif
-    </label>
+        <input type="file" name="foto" id="foto-input" accept="image/*"
+               class="w-full px-3 py-2 border @error('foto') border-red-300 @else border-gray-200 @enderror rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary-500">
+        <p class="text-xs text-gray-500 mt-1">Format: jpg, jpeg, png, webp. Maks 2MB.</p>
+        <x-form.error name="foto" />
+    </div>
 
-    {{-- Preview foto lama saat edit --}}
-    @if(isset($galeri) && $galeri->foto)
-        <div class="mb-2">
-            <img
-                id="foto-preview"
-                src="{{ asset('storage/' . $galeri->foto) }}"
-                alt="Preview"
-                style="max-height: 200px; border-radius: 6px; object-fit: cover;"
-            >
-        </div>
-    @else
-        <div class="mb-2">
-            <img
-                id="foto-preview"
-                src=""
-                alt="Preview"
-                style="max-height: 200px; border-radius: 6px; object-fit: cover; display: none;"
-            >
-        </div>
-    @endif
+    <div>
+        <label class="block text-sm font-medium text-gray-700 mb-1">Judul <span class="text-red-500">*</span></label>
+        <input type="text" name="judul" value="{{ old('judul', (isset($galeri) ? $galeri->judul : '')) }}"
+               class="w-full px-3 py-2 border @error('judul') border-red-300 focus:ring-red-500 @else border-gray-200 focus:ring-primary-500 @enderror rounded-lg text-sm focus:outline-none focus:ring-2 focus:border-transparent"
+               placeholder="Judul foto">
+        <x-form.error name="judul" />
+    </div>
 
-    <input
-        type="file"
-        name="foto"
-        id="foto-input"
-        class="form-control-file @error('foto') is-invalid @enderror"
-        accept="image/*"
-    >
-    <small class="text-muted">Format: jpg, jpeg, png, webp. Maksimal 2MB.</small>
-    @error('foto')
-        <div class="invalid-feedback d-block">{{ $message }}</div>
-    @enderror
-</div>
+    <div>
+        <label class="block text-sm font-medium text-gray-700 mb-1">Kategori</label>
+        <input type="text" name="kategori" value="{{ old('kategori', (isset($galeri) ? $galeri->kategori : '')) }}"
+               class="w-full px-3 py-2 border border-gray-200 focus:ring-primary-500 rounded-lg text-sm focus:outline-none focus:ring-2 focus:border-transparent"
+               placeholder="Contoh: Kegiatan, Wisuda">
+        <x-form.error name="kategori" />
+    </div>
 
-{{-- Urutan --}}
-<div class="form-group">
-    <label>Urutan</label>
-    <input
-        type="number"
-        name="urutan"
-        class="form-control @error('urutan') is-invalid @enderror"
-        value="{{ old('urutan', $galeri->urutan ?? 0) }}"
-        min="0"
-        style="width: 120px;"
-    >
-    @error('urutan')
-        <div class="invalid-feedback">{{ $message }}</div>
-    @enderror
-</div>
+    <div class="md:col-span-2">
+        <label class="block text-sm font-medium text-gray-700 mb-1">Deskripsi</label>
+        <textarea name="deskripsi" rows="3"
+                  class="w-full px-3 py-2 border border-gray-200 focus:ring-primary-500 rounded-lg text-sm focus:outline-none focus:ring-2 focus:border-transparent"
+                  placeholder="Keterangan singkat (opsional)">{{ old('deskripsi', (isset($galeri) ? $galeri->deskripsi : '')) }}</textarea>
+        <x-form.error name="deskripsi" />
+    </div>
 
-{{-- Status --}}
-<div class="form-group">
-    <div class="custom-control custom-switch">
-        <input
-            type="checkbox"
-            name="is_active"
-            id="is_active"
-            class="custom-control-input"
-            value="1"
-            {{ old('is_active', $galeri->is_active ?? true) ? 'checked' : '' }}
-        >
-        <label class="custom-control-label" for="is_active">Tampilkan di Frontend</label>
+    <div class="flex items-center pt-2">
+        <x-admin.form-toggle 
+            name="is_active" 
+            label="Tampilkan di Frontend" 
+            description="Foto dapat dilihat pengunjung di halaman galeri (urutan diatur melalui drag-and-drop di daftar)" 
+            :checked="(bool)old('is_active', isset($galeri) ? $galeri->is_active : true)" 
+        />
     </div>
 </div>
 
-{{-- Script preview foto --}}
+<div class="flex items-center gap-3 mt-6 pt-6 border-t border-gray-100">
+    <button type="submit" class="flex items-center gap-2 px-4 py-2 rounded-xl bg-primary-600 hover:bg-primary-700 text-white text-sm font-medium transition-colors">
+        <x-lucide-save class="w-4 h-4" />
+        @isset($galeri) Update Galeri @else Simpan Galeri @endisset
+    </button>
+    <a href="{{ route('admin.galeri.index') }}" class="px-4 py-2 rounded-xl border border-gray-200 text-gray-700 text-sm font-medium hover:bg-gray-50 transition-colors">Batal</a>
+</div>
+
 @push('scripts')
 <script>
-    document.getElementById('foto-input').addEventListener('change', function () {
-        const preview = document.getElementById('foto-preview');
-        const file = this.files[0];
-        if (file) {
-            preview.src = URL.createObjectURL(file);
-            preview.style.display = 'block';
-        }
-    });
+document.getElementById('foto-input').addEventListener('change', function() {
+    const preview = document.getElementById('foto-preview');
+    if (this.files[0]) { preview.src = URL.createObjectURL(this.files[0]); preview.classList.remove('hidden'); }
+});
 </script>
 @endpush

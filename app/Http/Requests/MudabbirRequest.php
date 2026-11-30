@@ -6,10 +6,35 @@ use Illuminate\Foundation\Http\FormRequest;
 
 class MudabbirRequest extends FormRequest
 {
+    /**
+
+     * Tentukan apakah pengguna terautentikasi diizinkan untuk membuat permintaan ini.
+
+     *
+
+     * @return bool
+
+     */
+
     public function authorize(): bool
     {
         return true;
     }
+
+    /**
+
+
+     * Dapatkan aturan validasi yang berlaku untuk permintaan ini.
+
+
+     *
+
+
+     * @return array<string, mixed>
+
+
+     */
+
 
     public function rules(): array
     {

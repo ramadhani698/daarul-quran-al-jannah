@@ -4,132 +4,67 @@
 
 @section('content')
 
-<!-- Header -->
-<section class="content-header">
-    <div class="container-fluid">
+<x-admin.page-header 
+    title="Kategori Ekstrakurikuler" 
+    subtitle="Kelola kategori ekstrakurikuler"
+    :createRoute="route('admin.extracurricular-categories.create')"
+    createLabel="Tambah Kategori"
+/>
 
-        <div class="row mb-2">
+@if($categories->count() > 0)
+    <x-admin.table>
+        <x-slot:head>
+            <tr>
+                <th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wide w-16">No</th>
+                <th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wide">Nama Kategori</th>
+                <th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wide">Slug</th>
+                <th class="px-4 py-3 text-center text-xs font-semibold text-gray-500 uppercase tracking-wide w-24">Urutan</th>
+                <th class="px-4 py-3 text-center text-xs font-semibold text-gray-500 uppercase tracking-wide w-32">Aksi</th>
+            </tr>
+        </x-slot:head>
 
-            <div class="col-sm-6">
-                <h1>Kategori Ekstrakurikuler</h1>
-            </div>
-
-            <div class="col-sm-6 text-right">
-
-                <a href="{{ route('admin.extracurricular-categories.create') }}"
-                   class="btn btn-primary">
-
-                    <i class="fas fa-plus"></i>
-                    Tambah Kategori
-
-                </a>
-
-            </div>
-
-        </div>
-
+        @foreach($categories as $category)
+        <tr class="border-b border-gray-50 hover:bg-gray-50/50">
+            <td class="px-4 py-3 text-sm text-gray-700">{{ $loop->iteration }}</td>
+            <td class="px-4 py-3 text-sm font-medium text-gray-700">{{ $category->nama }}</td>
+            <td class="px-4 py-3 text-sm text-gray-500">{{ $category->slug }}</td>
+            <td class="px-4 py-3 text-center">
+                <x-admin.badge variant="neutral">{{ $category->urutan }}</x-admin.badge>
+            </td>
+            <td class="px-4 py-3 text-center">
+                <div class="flex items-center justify-center gap-2">
+                    <a href="{{ route('admin.extracurricular-categories.edit', $category) }}" 
+                       class="p-1.5 rounded-lg bg-gray-100 hover:bg-primary-50 hover:text-primary-600 transition-colors"
+                       title="Edit"
+                       aria-label="Edit Kategori: {{ $category->nama }}">
+                        <x-lucide-pencil class="w-4 h-4" />
+                    </a>
+                    <form action="{{ route('admin.extracurricular-categories.destroy', $category) }}" method="POST" class="inline">
+                        @csrf
+                        @method('DELETE')
+                        <button type="submit" 
+                                onclick="return confirm('Yakin ingin menghapus kategori ini?')"
+                                class="p-1.5 rounded-lg bg-gray-100 hover:bg-red-50 hover:text-red-600 transition-colors"
+                                title="Hapus"
+                                aria-label="Hapus Kategori: {{ $category->nama }}">
+                            <x-lucide-trash-2 class="w-4 h-4" />
+                        </button>
+                    </form>
+                </div>
+            </td>
+        </tr>
+        @endforeach
+    </x-admin.table>
+@else
+    <div class="rounded-2xl border border-gray-100 shadow-sm bg-white overflow-hidden">
+        <x-admin.empty-state 
+            icon="folder"
+            title="Belum ada kategori ekstrakurikuler"
+            description="Tambahkan kategori pertama untuk mengelompokkan ekstrakurikuler"
+            :createRoute="route('admin.extracurricular-categories.create')"
+            createLabel="Tambah Kategori"
+        />
     </div>
-</section>
-
-<!-- Content -->
-<section class="content">
-    <div class="container-fluid">
-
-        <div class="card card-outline card-primary">
-
-            <div class="card-header">
-                <h3 class="card-title">
-                    Daftar Kategori
-                </h3>
-            </div>
-
-            <div class="card-body p-0">
-
-                <table class="table table-bordered table-striped">
-
-                    <thead>
-                        <tr>
-                            <th width="5%">#</th>
-                            <th>Nama Kategori</th>
-                            <th>Slug</th>
-                            <th>Urutan</th>
-                            <th width="15%">Aksi</th>
-                        </tr>
-                    </thead>
-
-                    <tbody>
-
-                        @forelse ($categories as $category)
-                            <tr>
-
-                                {{-- No --}}
-                                <td>{{ $loop->iteration }}</td>
-
-                                {{-- Name --}}
-                                <td>
-                                    <strong>{{ $category->name }}</strong>
-                                </td>
-
-                                {{-- Slug --}}
-                                <td>
-                                    <code>{{ $category->slug }}</code>
-                                </td>
-
-                                {{-- Order --}}
-                                <td>
-                                    {{ $category->order }}
-                                </td>
-
-                                {{-- Action --}}
-                                <td>
-
-                                    <a href="{{ route('admin.extracurricular-categories.edit', $category) }}"
-                                       class="btn btn-sm btn-warning">
-
-                                        <i class="fas fa-edit"></i>
-
-                                    </a>
-
-                                    <form action="{{ route('admin.extracurricular-categories.destroy', $category->id) }}"
-                                          method="POST"
-                                          class="d-inline">
-
-                                        @csrf
-                                        @method('DELETE')
-
-                                        <button type="submit"
-                                                class="btn btn-sm btn-danger"
-                                                onclick="return confirm('Hapus kategori ini?')">
-
-                                            <i class="fas fa-trash"></i>
-
-                                        </button>
-
-                                    </form>
-
-                                </td>
-
-                            </tr>
-
-                        @empty
-
-                            <tr>
-                                <td colspan="5" class="text-center text-muted">
-                                    Belum ada kategori
-                                </td>
-                            </tr>
-
-                        @endforelse
-
-                    </tbody>
-
-                </table>
-
-            </div>
-
-        </div>
-
-    </div>
-</section>
+@endif
 
 @endsection

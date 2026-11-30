@@ -3,197 +3,127 @@
 @section('title', 'Kelola Berita')
 
 @section('content')
-<div class="container-fluid py-4">
 
-    {{-- Header --}}
-    <div class="d-flex align-items-center justify-content-between mb-4">
-        <h1 class="h4 mb-0 fw-semibold">Kelola Berita</h1>
-        <a href="{{ route('admin.berita.create') }}" class="btn btn-primary">
-            <i class="fas fa-plus"></i> Tambah Berita
-        </a>
-    </div>
+<x-admin.page-header 
+    title="Kelola Berita" 
+    subtitle="Kelola artikel dan berita pesantren"
+    :createRoute="route('admin.berita.create')"
+    createLabel="Tambah Berita"
+/>
 
-    {{-- Alert --}}
-    @if (session('success'))
-        <div class="alert alert-success alert-dismissible fade show" role="alert">
-            <i class="fas fa-check-circle me-1"></i> {{ session('success') }}
-            <button type="button" class="close" data-dismiss="alert" aria-label="Close"><span aria-hidden="true">&times;</span></button>
-        </div>
-    @endif
+{{-- Mini Stats --}}
+<div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+    <x-admin.stat-card 
+        size="sm"
+        icon="newspaper" 
+        label="Total Berita" 
+        :value="$stats['total']" 
+        color="neutral" 
+    />
+    <x-admin.stat-card 
+        size="sm"
+        icon="check" 
+        label="Terbit" 
+        :value="$stats['terbit']" 
+        color="default" 
+    />
+    <x-admin.stat-card 
+        size="sm"
+        icon="edit" 
+        label="Draf" 
+        :value="$stats['draf']" 
+        color="warning" 
+    />
+</div>
 
-    {{-- Statistik --}}
-    <div class="row g-3 mb-4">
-        {{-- Total Berita --}}
-        <div class="col-md-4">
-            <div class="small-box bg-info">
-                <div class="inner">
-                    <h3>{{ $stats['total'] }}</h3>
-                    <p>Total Berita</p>
+@if($beritas->count() > 0 || request()->hasAny(['q', 'status']))
+    <x-admin.table :paginator="$beritas">
+        <x-slot:filters>
+            <form action="{{ route('admin.berita.index') }}" method="GET" class="flex flex-wrap gap-3">
+                <div class="flex-1 min-w-[200px]">
+                    <input type="text" name="q" class="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent" placeholder="Cari judul berita..." value="{{ request('q') }}">
                 </div>
-                <div class="icon">
-                    <i class="fas fa-newspaper"></i>
-                </div>
-                <a href="{{ route('admin.berita.index') }}" class="small-box-footer">
-                    Lihat Semua <i class="fas fa-arrow-right"></i>
-                </a>
-            </div>
-        </div>
-
-        {{-- Terbit --}}
-        <div class="col-md-4">
-            <div class="small-box bg-success">
-                <div class="inner">
-                    <h3>{{ $stats['terbit'] }}</h3>
-                    <p>Berita Terbit</p>
-                </div>
-                <div class="icon">
-                    <i class="fas fa-check"></i>
-                </div>
-                <a href="{{ route('admin.berita.index', ['status' => 'terbit']) }}" class="small-box-footer">
-                    Lihat Detail <i class="fas fa-arrow-right"></i>
-                </a>
-            </div>
-        </div>
-
-        {{-- Draf --}}
-        <div class="col-md-4">
-            <div class="small-box bg-warning">
-                <div class="inner">
-                    <h3>{{ $stats['draf'] }}</h3>
-                    <p>Berita Draf</p>
-                </div>
-                <div class="icon">
-                    <i class="fas fa-edit"></i>
-                </div>
-                <a href="{{ route('admin.berita.index', ['status' => 'draf']) }}" class="small-box-footer">
-                    Lihat Detail <i class="fas fa-arrow-right"></i>
-                </a>
-            </div>
-        </div>
-    </div>
-
-    {{-- Filter & Pencarian --}}
-    <div class="card mb-4">
-        <div class="card-body">
-            <form action="{{ route('admin.berita.index') }}" method="GET" class="row g-2 align-items-end">
-                <div class="col-md-5">
-                    <label class="form-label small text-muted">Cari Judul</label>
-                    <input type="text" name="q" class="form-control form-control-sm"
-                           placeholder="Cari judul berita..." value="{{ request('q') }}">
-                </div>
-                <div class="col-md-3">
-                    <label class="form-label small text-muted">Status</label>
-                    <select name="status" class="form-control form-control-sm">
+                <div class="w-40">
+                    <select name="status" class="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent">
                         <option value="">Semua Status</option>
                         <option value="terbit" @selected(request('status') === 'terbit')>Terbit</option>
                         <option value="draf" @selected(request('status') === 'draf')>Draf</option>
                     </select>
                 </div>
-                <div class="col-md-2">
-                    <button type="submit" class="btn btn-sm btn-secondary w-100">
-                        <i class="fas fa-search me-1"></i> Cari
-                    </button>
-                </div>
+                <button type="submit" class="px-4 py-2 rounded-lg bg-gray-100 hover:bg-gray-200 text-gray-700 text-sm font-medium transition-colors flex items-center gap-2">
+                    <x-lucide-search class="w-4 h-4" />
+                    Cari
+                </button>
                 @if(request()->hasAny(['q', 'status']))
-                    <div class="col-md-2">
-                        <a href="{{ route('admin.berita.index') }}" class="btn btn-sm btn-outline-secondary w-100">
-                            Reset
-                        </a>
-                    </div>
+                    <a href="{{ route('admin.berita.index') }}" class="px-4 py-2 rounded-lg border border-gray-200 hover:bg-gray-50 text-gray-600 text-sm font-medium transition-colors">
+                        Reset
+                    </a>
                 @endif
             </form>
-        </div>
-    </div>
+        </x-slot:filters>
 
-    {{-- Tabel Berita --}}
-    <div class="card">
-        <div class="card-body p-0">
-            <div class="table-responsive">
-                <table class="table table-hover align-middle mb-0">
-                    <thead class="table-light">
-                        <tr>
-                            <th class="ps-3" style="width:50px">#</th>
-                            <th style="width:70px">Foto</th>
-                            <th>Judul</th>
-                            <th style="width:130px">Tanggal</th>
-                            <th style="width:90px">Status</th>
-                            <th style="width:120px" class="text-center">Aksi</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @forelse ($beritas as $berita)
-                            <tr>
-                                <td class="ps-3 text-muted small">{{ $loop->iteration }}</td>
-                                <td>
-                                    @if ($berita->gambar)
-                                        <img src="{{ Storage::url($berita->gambar) }}"
-                                             alt="{{ $berita->judul }}"
-                                             class="rounded" style="width:56px;height:40px;object-fit:cover">
-                                    @else
-                                        <div class="bg-light rounded d-flex align-items-center justify-content-center"
-                                             style="width:56px;height:40px">
-                                            <i class="ti ti-photo text-muted"></i>
-                                        </div>
-                                    @endif
-                                </td>
-                                <td>
-                                    <div class="fw-semibold small">{{ $berita->judul }}</div>
-                                    <div class="text-muted" style="font-size:12px;max-width:320px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">
-                                        {{ $berita->excerpt }}
-                                    </div>
-                                </td>
-                                <td class="text-muted small">
-                                    {{ $berita->tanggal_publish->format('d M Y') }}
-                                </td>
-                                <td>
-                                    @if ($berita->status === 'terbit')
-                                        <span class="badge bg-success bg-opacity-15 text-success">
-                                            <i class="ti ti-circle-check me-1"></i>Terbit
-                                        </span>
-                                    @else
-                                        <span class="badge bg-warning bg-opacity-15 text-warning">
-                                            <i class="ti ti-edit me-1"></i>Draf
-                                        </span>
-                                    @endif
-                                </td>
-                                <td class="text-center">
-                                    <div class="d-flex gap-1 justify-content-center">
-                                        <a href="{{ route('admin.berita.edit', $berita) }}"
-                                           class="btn btn-sm btn-warning" title="Edit">
-                                            <i class="fas fa-edit"></i>
-                                        </a>
-                                        <form action="{{ route('admin.berita.destroy', $berita) }}"
-                                              method="POST"
-                                              onsubmit="return confirm('Hapus berita ini?')">
-                                            @csrf
-                                            @method('DELETE')
-                                            <button type="submit" class="btn btn-sm btn-danger" title="Hapus">
-                                                <i class="fas fa-trash"></i>
-                                            </button>
-                                        </form>
-                                    </div>
-                                </td>
-                            </tr>
-                        @empty
-                            <tr>
-                                <td colspan="6" class="text-center py-4 text-muted">
-                                    <i class="ti ti-news-off d-block mb-1" style="font-size:24px"></i>
-                                    Belum ada berita
-                                </td>
-                            </tr>
-                        @endforelse
-                    </tbody>
-                </table>
-            </div>
-        </div>
-        @if ($beritas->hasPages())
-            <div class="card-footer clearfix">
-                <div class="float-right">
-                    {{ $beritas->links() }}
-                </div>
-            </div>
-        @endif
-    </div>
+        <x-slot:head>
+            <tr>
+                <th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wide w-16">No</th>
+                <th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wide w-24">Gambar</th>
+                <th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wide">Judul & Excerpt</th>
+                <th class="px-4 py-3 text-center text-xs font-semibold text-gray-500 uppercase tracking-wide w-32">Tanggal</th>
+                <th class="px-4 py-3 text-center text-xs font-semibold text-gray-500 uppercase tracking-wide w-24">Status</th>
+                <th class="px-4 py-3 text-center text-xs font-semibold text-gray-500 uppercase tracking-wide w-32">Aksi</th>
+            </tr>
+        </x-slot:head>
 
-</div>
+        @forelse($beritas as $berita)
+        <tr class="border-b border-gray-50 hover:bg-gray-50/50">
+            <td class="px-4 py-3 text-sm text-gray-700">{{ $loop->iteration + $beritas->firstItem() - 1 }}</td>
+            <td class="px-4 py-3">
+                @if($berita->gambar)
+                    <img src="{{ asset('storage/' . $berita->gambar) }}" alt="" class="w-16 h-10 object-cover rounded-lg">
+                @else
+                    <div class="w-16 h-10 rounded-lg bg-gray-100 flex items-center justify-center">
+                        <x-lucide-image class="w-4 h-4 text-gray-300" />
+                    </div>
+                @endif
+            </td>
+            <td class="px-4 py-3">
+                <p class="text-sm font-medium text-gray-800">{{ $berita->judul }}</p>
+                <p class="text-xs text-gray-500 mt-0.5">{{ Str::limit($berita->excerpt, 60) }}</p>
+            </td>
+            <td class="px-4 py-3 text-sm text-gray-500 text-center">{{ $berita->tanggal_publish->format('d M Y') }}</td>
+            <td class="px-4 py-3 text-center">
+                <x-admin.toggle-switch 
+                    :active="$berita->status === 'terbit'" 
+                    :url="route('admin.berita.toggle-active', $berita)" 
+                    label="Status publikasi {{ $berita->judul }}" 
+                />
+            </td>
+            <td class="px-4 py-3 text-center">
+                <x-admin.action-dropdown 
+                    :editUrl="route('admin.berita.edit', $berita)"
+                    :deleteUrl="route('admin.berita.destroy', $berita)"
+                    deleteMessage="Yakin ingin menghapus berita ini?"
+                    :itemName="$berita->judul"
+                />
+            </td>
+        </tr>
+        @empty
+        <tr>
+            <td colspan="6" class="px-4 py-12 text-center text-sm text-gray-400">
+                Tidak ada berita yang sesuai dengan filter pencarian.
+            </td>
+        </tr>
+        @endforelse
+    </x-admin.table>
+@else
+    <div class="rounded-2xl border border-gray-100 shadow-sm bg-white overflow-hidden">
+        <x-admin.empty-state 
+            icon="newspaper"
+            title="Belum ada berita"
+            description="Tambahkan berita pertama untuk ditampilkan di website"
+            :createRoute="route('admin.berita.create')"
+            createLabel="Tambah Berita"
+        />
+    </div>
+@endif
+
 @endsection

@@ -21,10 +21,40 @@ class Extracurricular extends Model
         'is_active' => 'boolean',
     ];
 
+    /**
+
+
+     * Relasi Eloquent untuk category.
+
+
+     *
+
+
+     * @return \Illuminate\Database\Eloquent\Relations\Relation
+
+
+     */
+
+
     public function category()
     {
         return $this->belongsTo(ExtracurricularCategory::class, 'category_id');
     }
+
+    /**
+
+
+     * Relasi Eloquent untuk galleries.
+
+
+     *
+
+
+     * @return \Illuminate\Database\Eloquent\Relations\Relation
+
+
+     */
+
 
     public function galleries()
     {

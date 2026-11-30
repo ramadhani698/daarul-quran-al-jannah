@@ -1,198 +1,107 @@
-{{-- Nama --}}
-<div class="form-group">
-    <label>Nama Produk <span class="text-danger">*</span></label>
-    <input
-        type="text"
-        name="nama"
-        class="form-control @error('nama') is-invalid @enderror"
-        value="{{ old('nama', $produk->nama ?? '') }}"
-        placeholder="Masukkan nama produk"
-    >
-    @error('nama')
-        <div class="invalid-feedback">{{ $message }}</div>
-    @enderror
-</div>
-
-{{-- Kategori --}}
-<div class="form-group">
-    <label>Kategori <span class="text-danger">*</span></label>
-    <input
-        type="text"
-        name="kategori"
-        class="form-control @error('kategori') is-invalid @enderror"
-        value="{{ old('kategori', $produk->kategori ?? '') }}"
-        placeholder="Contoh: Makanan, Merchandise, Buku"
-    >
-    @error('kategori')
-        <div class="invalid-feedback">{{ $message }}</div>
-    @enderror
-</div>
-
-{{-- Deskripsi --}}
-<div class="form-group">
-    <label>Deskripsi <span class="text-danger">*</span></label>
-    <textarea
-        name="deskripsi"
-        rows="3"
-        class="form-control @error('deskripsi') is-invalid @enderror"
-        placeholder="Keterangan singkat produk"
-    >{{ old('deskripsi', $produk->deskripsi ?? '') }}</textarea>
-    @error('deskripsi')
-        <div class="invalid-feedback">{{ $message }}</div>
-    @enderror
-</div>
-
-{{-- Harga --}}
-<div class="form-group">
-    <label>Harga <span class="text-danger">*</span></label>
-    <div class="input-group" style="max-width: 300px;">
-        <div class="input-group-prepend">
-            <span class="input-group-text">Rp</span>
-        </div>
-        <input
-            type="text"
-            name="harga"
-            id="harga-input"
-            inputmode="numeric"
-            autocomplete="off"
-            class="form-control @error('harga') is-invalid @enderror"
-            value="{{ old('harga', isset($produk) ? number_format($produk->harga, 0, ',', '.') : '') }}"
-            placeholder="0"
-        >
-        @error('harga')
-            <div class="invalid-feedback">{{ $message }}</div>
-        @enderror
+{{-- Tailwind pattern — produk form --}}
+@if($errors->any())
+    <div class="bg-red-50 border border-red-200 text-red-700 p-4 rounded-xl flex items-start gap-2 text-sm mb-6">
+        <x-lucide-alert-circle class="w-4 h-4 shrink-0 mt-0.5" />
+        <ul class="list-disc list-inside space-y-0.5">
+            @foreach($errors->all() as $error)<li>{{ $error }}</li>@endforeach
+        </ul>
     </div>
-</div>
+@endif
 
-{{-- Badge --}}
-<div class="form-group">
-    <label>Badge</label>
-    <input
-        type="text"
-        name="badge"
-        class="form-control @error('badge') is-invalid @enderror"
-        value="{{ old('badge', $produk->badge ?? '') }}"
-        placeholder="Contoh: Best Seller, Baru, Promo"
-        style="max-width: 300px;"
-    >
-    @error('badge')
-        <div class="invalid-feedback">{{ $message }}</div>
-    @enderror
-</div>
+@csrf
+@isset($produk) @method('PUT') @endisset
 
-{{-- Gambar --}}
-<div class="form-group">
-    <label>
-        Gambar
-        @if(!isset($produk))
-            <span class="text-danger">*</span>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+    <div>
+        <label class="block text-sm font-medium text-gray-700 mb-1">Nama Produk <span class="text-red-500">*</span></label>
+        <input type="text" name="nama" value="{{ old('nama', (isset($produk) ? $produk->nama : '')) }}"
+               class="w-full px-3 py-2 border @error('nama') border-red-300 focus:ring-red-500 @else border-gray-200 focus:ring-primary-500 @enderror rounded-lg text-sm focus:outline-none focus:ring-2 focus:border-transparent"
+               placeholder="Masukkan nama produk">
+        <x-form.error name="nama" />
+    </div>
+
+    <div>
+        <label class="block text-sm font-medium text-gray-700 mb-1">Kategori <span class="text-red-500">*</span></label>
+        <input type="text" name="kategori" value="{{ old('kategori', (isset($produk) ? $produk->kategori : '')) }}"
+               class="w-full px-3 py-2 border @error('kategori') border-red-300 focus:ring-red-500 @else border-gray-200 focus:ring-primary-500 @enderror rounded-lg text-sm focus:outline-none focus:ring-2 focus:border-transparent"
+               placeholder="Contoh: Makanan, Merchandise, Buku">
+        <x-form.error name="kategori" />
+    </div>
+
+    <div class="md:col-span-2">
+        <label class="block text-sm font-medium text-gray-700 mb-1">Deskripsi <span class="text-red-500">*</span></label>
+        <textarea name="deskripsi" rows="3"
+                  class="w-full px-3 py-2 border @error('deskripsi') border-red-300 focus:ring-red-500 @else border-gray-200 focus:ring-primary-500 @enderror rounded-lg text-sm focus:outline-none focus:ring-2 focus:border-transparent"
+                  placeholder="Keterangan singkat produk">{{ old('deskripsi', (isset($produk) ? $produk->deskripsi : '')) }}</textarea>
+        <x-form.error name="deskripsi" />
+    </div>
+
+    <div>
+        <label class="block text-sm font-medium text-gray-700 mb-1">Harga <span class="text-red-500">*</span></label>
+        <div class="flex items-center gap-2">
+            <span class="px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg text-sm text-gray-500">Rp</span>
+            <input type="text" name="harga" id="harga-input" inputmode="numeric" autocomplete="off"
+                   class="flex-1 px-3 py-2 border @error('harga') border-red-300 focus:ring-red-500 @else border-gray-200 focus:ring-primary-500 @enderror rounded-lg text-sm focus:outline-none focus:ring-2 focus:border-transparent"
+                   value="{{ old('harga', isset($produk) ? number_format($produk->harga, 0, ',', '.') : '') }}"
+                   placeholder="0">
+        </div>
+        <x-form.error name="harga" />
+    </div>
+
+    <div>
+        <label class="block text-sm font-medium text-gray-700 mb-1">Badge <span class="text-gray-500 font-normal">(opsional)</span></label>
+        <input type="text" name="badge" value="{{ old('badge', (isset($produk) ? $produk->badge : '')) }}"
+               class="w-full px-3 py-2 border border-gray-200 focus:ring-primary-500 rounded-lg text-sm focus:outline-none focus:ring-2 focus:border-transparent"
+               placeholder="Contoh: Best Seller, Baru, Promo">
+        <x-form.error name="badge" />
+    </div>
+
+    <div class="md:col-span-2">
+        <label class="block text-sm font-medium text-gray-700 mb-1">
+            Gambar @if(!isset($produk))<span class="text-red-500">*</span>@endif
+        </label>
+        @if(isset($produk) && $produk->gambar)
+            <img id="gambar-preview" src="{{ asset('storage/' . $produk->gambar) }}" class="w-full max-h-48 object-cover rounded-xl mb-2">
+        @else
+            <img id="gambar-preview" src="" class="w-full max-h-48 object-cover rounded-xl mb-2 hidden">
         @endif
-    </label>
+        <input type="file" name="gambar" id="gambar-input" accept="image/*"
+               class="w-full px-3 py-2 border @error('gambar') border-red-300 @else border-gray-200 @enderror rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary-500">
+        <p class="text-xs text-gray-500 mt-1">Format: jpg, jpeg, png, webp. Maks 10MB.</p>
+        <x-form.error name="gambar" />
+    </div>
 
-    {{-- Preview gambar lama saat edit --}}
-    @if(isset($produk) && $produk->gambar)
-        <div class="mb-2">
-            <img
-                id="gambar-preview"
-                src="{{ asset('storage/' . $produk->gambar) }}"
-                alt="Preview"
-                style="max-height: 200px; border-radius: 6px; object-fit: cover;"
-            >
-        </div>
-    @else
-        <div class="mb-2">
-            <img
-                id="gambar-preview"
-                src=""
-                alt="Preview"
-                style="max-height: 200px; border-radius: 6px; object-fit: cover; display: none;"
-            >
-        </div>
-    @endif
-
-    <input
-        type="file"
-        name="gambar"
-        id="gambar-input"
-        class="form-control-file @error('gambar') is-invalid @enderror"
-        accept="image/*"
-    >
-    <small class="text-muted">Format: jpg, jpeg, png, webp. Maksimal 2MB.</small>
-    @error('gambar')
-        <div class="invalid-feedback d-block">{{ $message }}</div>
-    @enderror
-</div>
-
-{{-- Urutan --}}
-<div class="form-group">
-    <label>Urutan</label>
-    <input
-        type="number"
-        name="urutan"
-        class="form-control @error('urutan') is-invalid @enderror"
-        value="{{ old('urutan', $produk->urutan ?? 0) }}"
-        min="0"
-        style="width: 120px;"
-    >
-    @error('urutan')
-        <div class="invalid-feedback">{{ $message }}</div>
-    @enderror
-</div>
-
-{{-- Status --}}
-<div class="form-group">
-    <div class="custom-control custom-switch">
-        <input
-            type="checkbox"
-            name="is_active"
-            id="is_active"
-            class="custom-control-input"
-            value="1"
-            {{ old('is_active', $produk->is_active ?? true) ? 'checked' : '' }}
-        >
-        <label class="custom-control-label" for="is_active">Tampilkan di Frontend</label>
+    <div class="flex items-center pt-2">
+        <x-admin.form-toggle 
+            name="is_active" 
+            label="Tampilkan di Frontend" 
+            description="Produk aktif dan dapat dilihat oleh pengunjung (urutan diatur melalui drag-and-drop di daftar)" 
+            :checked="(bool)old('is_active', isset($produk) ? $produk->is_active : true)" 
+        />
     </div>
 </div>
 
-{{-- Script preview gambar --}}
+<div class="flex items-center gap-3 mt-6 pt-6 border-t border-gray-100">
+    <button type="submit" class="flex items-center gap-2 px-4 py-2 rounded-xl bg-primary-600 hover:bg-primary-700 text-white text-sm font-medium transition-colors">
+        <x-lucide-save class="w-4 h-4" />
+        @isset($produk) Update Produk @else Simpan Produk @endisset
+    </button>
+    <a href="{{ route('admin.produk.index') }}" class="px-4 py-2 rounded-xl border border-gray-200 text-gray-700 text-sm font-medium hover:bg-gray-50 transition-colors">Batal</a>
+</div>
+
 @push('scripts')
 <script>
-    document.getElementById('gambar-input').addEventListener('change', function () {
-        const preview = document.getElementById('gambar-preview');
-        const file = this.files[0];
-        if (file) {
-            preview.src = URL.createObjectURL(file);
-            preview.style.display = 'block';
-        }
+document.getElementById('gambar-input').addEventListener('change', function() {
+    const preview = document.getElementById('gambar-preview');
+    if (this.files[0]) { preview.src = URL.createObjectURL(this.files[0]); preview.classList.remove('hidden'); }
+});
+// Format harga dengan separator ribuan
+const hargaInput = document.getElementById('harga-input');
+if (hargaInput) {
+    hargaInput.addEventListener('input', function() {
+        let val = this.value.replace(/\D/g, '');
+        this.value = val ? parseInt(val).toLocaleString('id-ID') : '';
     });
-
-    document.getElementById('gambar-input').addEventListener('change', function () {
-        const preview = document.getElementById('gambar-preview');
-        const file = this.files[0];
-        if (file) {
-            preview.src = URL.createObjectURL(file);
-            preview.style.display = 'block';
-        }
-    });
-
-    // Format harga: ketik 35000 -> tampil 35.000
-    const hargaInput = document.getElementById('harga-input');
-
-    function formatHarga(value) {
-        // hapus semua karakter selain angka
-        const angka = value.replace(/\D/g, '');
-        // kasih titik tiap 3 digit dari belakang
-        return angka.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
-    }
-
-    hargaInput.addEventListener('input', function () {
-        this.value = formatHarga(this.value);
-    });
-
-    // sebelum submit, hapus titik supaya kekirim angka polos ke server
-    hargaInput.closest('form').addEventListener('submit', function () {
-        hargaInput.value = hargaInput.value.replace(/\./g, '');
-    });
+}
 </script>
 @endpush

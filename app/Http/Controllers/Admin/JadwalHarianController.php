@@ -3,91 +3,110 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
 use App\Http\Requests\JadwalHarianRequest;
 use App\Models\JadwalHarian;
-
+use App\Traits\HandlesReorder;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\View\View;
 
 class JadwalHarianController extends Controller
 {
+    use HandlesReorder;
+
     /**
-     * Display a listing of the resource.
+     * Tampilkan daftar kegiatan jadwal harian santri terurut.
+     *
+     * @return View
      */
-    public function index()
+    public function index(): View
     {
-        //
+        $jadwals = JadwalHarian::orderBy('urutan')->get();
+        return view('backend.info-akademik.jadwal-harian.index', compact('jadwals'));
     }
 
     /**
-     * Show the form for creating a new resource.
+     * Tampilkan formulir penambahan jadwal kegiatan harian baru.
+     *
+     * @return View
      */
-    public function create()
+    public function create(): View
     {
-        $jadwals = JadwalHarian::ordered()->get();
-        return view('backend.info-akademik.jadwal-harian.create', compact('jadwals'));
+        return view('backend.info-akademik.jadwal-harian.create');
     }
 
     /**
-     * Store a newly created resource in storage.
+     * Simpan jadwal kegiatan harian baru ke database.
+     *
+     * @param JadwalHarianRequest $request
+     * @return RedirectResponse
      */
-    public function store(JadwalHarianRequest $request)
+    public function store(JadwalHarianRequest $request): RedirectResponse
     {
-        $validated = $request->validated();
-        $validated['urutan'] = JadwalHarian::max('urutan') + 1;
+        $urutanTerakhir = JadwalHarian::max('urutan') ?? 0;
+        $data = $request->validated();
+        $data['urutan'] = $urutanTerakhir + 1;
 
-        JadwalHarian::create($validated);
+        JadwalHarian::create($data);
 
         return redirect()
             ->route('admin.info-akademik.index')
-            ->with('success', 'Jadwal berhasil ditambahkan.');
+            ->with('success', flash_created('Jadwal'));
     }
 
     /**
-     * Display the specified resource.
+     * Tampilkan formulir penyuntingan jadwal kegiatan harian santri.
+     *
+     * @param JadwalHarian $jadwalHarian
+     * @return View
      */
-    public function show(string $id)
+    public function edit(JadwalHarian $jadwalHarian): View
     {
-        //
+        return view('backend.info-akademik.jadwal-harian.edit', compact('jadwalHarian'));
     }
 
     /**
-     * Show the form for editing the specified resource.
+     * Perbarui rentang waktu dan deskripsi kegiatan harian santri.
+     *
+     * @param JadwalHarianRequest $request
+     * @param JadwalHarian $jadwalHarian
+     * @return RedirectResponse
      */
-    public function edit(JadwalHarian $jadwalHarian)
-    {
-        $jadwals = JadwalHarian::ordered()->get();
-        return view('backend.info-akademik.jadwal-harian.edit', compact('jadwals', 'jadwalHarian'));
-    }
-
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(JadwalHarianRequest $request, JadwalHarian $jadwalHarian)
+    public function update(JadwalHarianRequest $request, JadwalHarian $jadwalHarian): RedirectResponse
     {
         $jadwalHarian->update($request->validated());
 
         return redirect()
             ->route('admin.info-akademik.index')
-            ->with('success', 'Jadwal berhasil diperbarui.');
+            ->with('success', flash_updated('Jadwal'));
     }
 
     /**
-     * Remove the specified resource from storage.
+     * Hapus rekaman jadwal harian dari database.
+     *
+     * @param JadwalHarian $jadwalHarian
+     * @return RedirectResponse
      */
-    public function destroy(JadwalHarian $jadwalHarian)
+    public function destroy(JadwalHarian $jadwalHarian): RedirectResponse
     {
         $jadwalHarian->delete();
 
         return redirect()
             ->route('admin.info-akademik.index')
-            ->with('success', 'Jadwal berhasil dihapus.');
+            ->with('success', flash_deleted('Jadwal'));
     }
 
-    public function updateOrder(Request $request)
+    /**
+     * Perbarui urutan kegiatan jadwal harian via AJAX reorder.
+     *
+     * @param Request $request
+     * @return JsonResponse
+     */
+    public function updateOrder(Request $request): JsonResponse
     {
-        foreach ($request->order as $index => $id) {
-            JadwalHarian::where('id', $id)->update(['urutan' => $index + 1]);
-        }
+        $this->reorderModels(JadwalHarian::class, $request->input('order', []), 'urutan');
+
         return response()->json(['success' => true]);
     }
 }

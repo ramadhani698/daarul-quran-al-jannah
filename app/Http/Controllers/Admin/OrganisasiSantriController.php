@@ -10,6 +10,11 @@ use App\Models\KetuaAsrama;
 
 class OrganisasiSantriController extends Controller
 {
+/**
+     * Tampilkan overview tab kepengurusan santri (OSTDAQU, Mudabbir, Ketua Kelas, Ketua Asrama).
+     *
+     * @return \Illuminate\View\View
+     */
     public function index()
     {
         $ostdaquPositions = OstdaquPosition::orderBy('tipe', 'asc')

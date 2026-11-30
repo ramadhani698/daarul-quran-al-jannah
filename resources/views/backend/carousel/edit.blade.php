@@ -1,137 +1,65 @@
 @extends('backend.layouts')
-
 @section('title', 'Edit Carousel')
-
 @section('content')
 
-    <section class="content-header">
-        <div class="container-fluid">
+<x-admin.page-header title="Edit Carousel" subtitle="Perbarui gambar carousel homepage">
+    <x-slot:actions>
+        <a href="{{ route('admin.carousel.index') }}" class="flex items-center gap-2 px-4 py-2 rounded-xl border border-gray-200 text-gray-700 text-sm font-medium hover:bg-gray-50 transition-colors">
+            <x-lucide-arrow-left class="w-4 h-4" />
+            Kembali
+        </a>
+    </x-slot:actions>
+</x-admin.page-header>
 
-            <div class="row mb-2">
+<div class="rounded-2xl border border-gray-100 shadow-sm bg-white p-6">
+    <form action="{{ route('admin.carousel.update', $carousel->id) }}" method="POST" enctype="multipart/form-data">
+        @csrf
+        @method('PUT')
 
-                <div class="col-sm-6">
-                    <h1>Edit Carousel</h1>
-                </div>
+        @if($errors->any())
+            <div class="bg-red-50 border border-red-200 text-red-700 p-4 rounded-xl flex items-center gap-2 text-sm mb-6">
+                <x-lucide-alert-circle class="w-4 h-4 shrink-0" />
+                Mohon periksa kembali form di bawah
+            </div>
+        @endif
 
-                <div class="col-sm-6 text-right">
-                    <a href="{{ route('admin.carousel.index') }}" class="btn btn-secondary">
-                        <i class="fas fa-arrow-left"></i>
-                        Kembali
-                    </a>
-                </div>
-
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div class="md:col-span-2">
+                <label class="block text-sm font-medium text-gray-700 mb-1">Gambar Saat Ini</label>
+                <img src="{{ asset('storage/' . $carousel->image) }}" id="previewImage"
+                     class="w-full max-h-48 object-cover rounded-xl mb-3">
+                <label class="block text-sm font-medium text-gray-700 mb-1">Ganti Gambar <span class="text-gray-500 font-normal">(opsional)</span></label>
+                <input type="file" name="image" id="imageInput" accept="image/*"
+                       class="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent">
+                <x-form.error name="image" />
             </div>
 
-        </div>
-    </section>
-
-<section class="content">
-    <div class="container-fluid">
-
-        <div class="card card-primary card-outline">
-
-            <div class="card-header">
-                <h3 class="card-title">
-                    Form Edit Carousel
-                </h3>
+            <div class="flex items-center pt-2 md:col-span-2">
+                <x-admin.form-toggle 
+                    name="is_active" 
+                    label="Aktifkan Carousel" 
+                    description="Tampilkan banner ini di homepage pengunjung (urutan diatur melalui drag-and-drop di daftar)" 
+                    :checked="(bool)$carousel->is_active" 
+                />
             </div>
-
-            <form action="{{ route('admin.carousel.update', $carousel->id) }}" method="POST" enctype="multipart/form-data">
-
-                @csrf
-                @method('PUT')
-
-                <div class="card-body">
-
-                    {{-- Preview Lama --}}
-                    <div class="form-group">
-
-                        <label>Preview Gambar Lama</label>
-
-                        <div>
-                            <img src="{{ asset('storage/' . $carousel->image) }}" class="img-fluid rounded shadow-sm mb-3"style="max-height: 300px; object-fit: cover;">
-                        </div>
-
-                    </div>
-
-                    {{-- Upload Baru --}}
-                    <div class="form-group">
-
-                        <label>Ganti Gambar</label>
-
-                        <input type="file" name="image" class="form-control @error('image') is-invalid @enderror" id="imageInput">
-
-                        @error('image')
-                            <div class="invalid-feedback">
-                                {{ $message }}
-                            </div>
-                        @enderror
-
-                    </div>
-
-                    {{-- Preview Baru --}}
-                    <div class="form-group">
-                        <img id="previewImage" src="{{ asset('storage/' . $carousel->image) }}" class="img-fluid rounded shadow-sm" style="max-height: 300px; object-fit: cover;">
-                    </div>
-
-                    {{-- Order --}}
-                    <div class="form-group">
-                        <label>Urutan Carousel</label>
-                        <input type="number" name="order" value="{{ old('order', $carousel->order) }}" class="form-control">
-                    </div>
-
-                    {{-- Status --}}
-                    <div class="form-group">
-
-                        <div class="custom-control custom-switch">
-
-                            <input type="checkbox" name="is_active" value="1" class="custom-control-input" id="statusCarousel" {{ $carousel->is_active ? 'checked' : '' }}>
-
-                            <label class="custom-control-label" for="statusCarousel">
-                                Aktifkan Carousel
-                            </label>
-
-                        </div>
-
-                    </div>
-
-                </div>
-
-                <div class="card-footer text-right">
-
-                    <button type="submit" class="btn btn-primary">
-                        <i class="fas fa-save"></i>
-                        Update Carousel
-                    </button>
-
-                </div>
-
-            </form>
-
         </div>
 
-    </div>
-</section>
+        <div class="flex items-center gap-3 mt-6 pt-6 border-t border-gray-100">
+            <button type="submit" class="flex items-center gap-2 px-4 py-2 rounded-xl bg-primary-600 hover:bg-primary-700 text-white text-sm font-medium transition-colors">
+                <x-lucide-save class="w-4 h-4" />
+                Update Carousel
+            </button>
+            <a href="{{ route('admin.carousel.index') }}" class="px-4 py-2 rounded-xl border border-gray-200 text-gray-700 text-sm font-medium hover:bg-gray-50 transition-colors">Batal</a>
+        </div>
+    </form>
+</div>
 
 @endsection
-
 @push('scripts')
-
-    <script>
-
-        const imageInput = document.getElementById('imageInput');
-        const previewImage = document.getElementById('previewImage');
-
-        imageInput.addEventListener('change', function(event) {
-
-            const file = event.target.files[0];
-
-            if (file) {
-                previewImage.src = URL.createObjectURL(file);
-            }
-
-        });
-
-    </script>
-
+<script>
+document.getElementById('imageInput').addEventListener('change', function(e) {
+    const img = document.getElementById('previewImage');
+    if (e.target.files[0]) img.src = URL.createObjectURL(e.target.files[0]);
+});
+</script>
 @endpush

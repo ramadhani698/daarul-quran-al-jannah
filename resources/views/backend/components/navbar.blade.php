@@ -1,22 +1,18 @@
-<nav class="main-header navbar navbar-expand navbar-white navbar-light">
-    <ul class="navbar-nav">
-        <li class="nav-item">
-            <a href="#" class="nav-link" data-widget='pushmenu'>
-                <i class="fas fa-bars"></i>
-            </a>
-        </li>
+<header class="flex items-center justify-between px-6 py-4 bg-white border-b border-gray-100 shadow-sm">
 
-        <li class="nav-item d-none d-sm-inline-block">
-            <a href="{{ route('dashboard') }}" class="nav-link">Home</a>
-        </li>
-    </ul>
+    {{-- Sidebar toggle (mobile) --}}
+    <button @click="sidebarOpen = !sidebarOpen"
+            class="text-gray-500 hover:text-gray-700 transition-colors lg:hidden"
+            aria-label="Buka navigasi sidebar">
+        <x-lucide-menu class="w-6 h-6" />
+    </button>
 
-    <ul class="navbar-nav ml-auto">
-        <li class="nav-item">
-            <form action="{{ route('logout') }}" method="POST">
-                @csrf
-                <button type="submit" class="btn btn-danger btn-sm"><i class="fas fa-sign-out"></i> Logout</button>
-            </form>
-        </li>
-    </ul>
-</nav>
+    {{-- Spacer for desktop alignment --}}
+    <div class="hidden lg:block"></div>
+
+    {{-- Greeting / Admin info --}}
+    <p class="text-sm md:text-base text-gray-500">
+        Selamat datang, <span class="font-semibold text-gray-700">{{ (auth()->user() ? auth()->user()->name : 'Admin') }}</span>
+    </p>
+
+</header>

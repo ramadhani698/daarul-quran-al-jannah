@@ -11,8 +11,10 @@ use App\Http\Requests\CharacterSectionRequest;
 
 class CharacterSectionController extends Controller
 {
-    /**
-     * Display a listing of the resource.
+/**
+     * Tampilkan pengaturan header section pendidikan karakter dan daftar slidernya.
+     *
+     * @return \Illuminate\View\View
      */
     public function index()
     {
@@ -22,16 +24,21 @@ class CharacterSectionController extends Controller
         return view('backend.character.index', compact('section', 'carousels'));
     }
 
-    /**
-     * Show the form for creating a new resource.
+/**
+     * Tampilkan formulir inisialisasi section pendidikan karakter baru.
+     *
+     * @return \Illuminate\View\View
      */
     public function create()
     {
         return view('backend.character.create');
     }
 
-    /**
-     * Store a newly created resource in storage.
+/**
+     * Simpan teks judul dan deskripsi header section pendidikan karakter.
+     *
+     * @param \App\Http\Requests\CharacterSectionRequest $request
+     * @return \Illuminate\Http\RedirectResponse
      */
     public function store(CharacterSectionRequest $request)
     {
@@ -39,27 +46,26 @@ class CharacterSectionController extends Controller
 
         return redirect()
             ->route('admin.character-section.index')
-            ->with('success', 'Data Pendidikan Berhasil disimpan');
+            ->with('success', flash_created('Pendidikan Berkarakter'));
     }
 
-    /**
-     * Display the specified resource.
-     */
-    public function show(string $id)
-    {
-        //
-    }
-
-    /**
-     * Show the form for editing the specified resource.
+/**
+     * Tampilkan formulir penyuntingan header section pendidikan karakter.
+     *
+     * @param \App\Models\CharacterSection $characterSection
+     * @return \Illuminate\View\View
      */
     public function edit(CharacterSection $characterSection)
     {
         return view('backend.character.edit', compact('characterSection'));
     }
 
-    /**
-     * Update the specified resource in storage.
+/**
+     * Perbarui judul dan deskripsi header section pendidikan karakter.
+     *
+     * @param \App\Http\Requests\CharacterSectionRequest $request
+     * @param \App\Models\CharacterSection $characterSection
+     * @return \Illuminate\Http\RedirectResponse
      */
     public function update(CharacterSectionRequest $request, CharacterSection $characterSection)
     {
@@ -67,14 +73,7 @@ class CharacterSectionController extends Controller
 
         return redirect()
             ->route('admin.character-section.index')
-            ->with('success', 'Data Pendidikan Berhasil disimpan');
+            ->with('success', flash_updated('Pendidikan Berkarakter'));
     }
 
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy(string $id)
-    {
-        //
-    }
 }

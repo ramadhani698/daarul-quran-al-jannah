@@ -6,13 +6,16 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\Extracurricular;
 use App\Models\ExtracurricularCategory;
+use App\Constants\ExtracurricularConstants;
 use App\Http\Requests\ExtracurricularRequest;
 use Illuminate\Support\Str;
 
 class ExtracurricularController extends Controller
 {
-    /**
-     * Display a listing of the resource.
+/**
+     * Tampilkan daftar seluruh kegiatan ekstrakurikuler beserta kategorinya.
+     *
+     * @return \Illuminate\View\View
      */
     public function index()
     {
@@ -26,8 +29,10 @@ class ExtracurricularController extends Controller
         return view('backend.extracurriculars.index', compact('extracurriculars'));
     }
 
-    /**
-     * Show the form for creating a new resource.
+/**
+     * Tampilkan formulir pembuatan data ekstrakurikuler baru.
+     *
+     * @return \Illuminate\View\View
      */
     public function create()
     {
@@ -36,8 +41,11 @@ class ExtracurricularController extends Controller
         return view('backend.extracurriculars.create', compact('categories'));
     }
 
-    /**
-     * Store a newly created resource in storage.
+/**
+     * Simpan kegiatan ekstrakurikuler baru dan arahkan ke halaman edit untuk unggah galeri.
+     *
+     * @param \App\Http\Requests\ExtracurricularRequest $request
+     * @return \Illuminate\Http\RedirectResponse
      */
     public function store(ExtracurricularRequest $request)
     {
@@ -48,19 +56,14 @@ class ExtracurricularController extends Controller
         
         return redirect()
             ->route('admin.extracurriculars.edit', $extracurricular)
-            ->with('success', 'Ekskul Berhasil Ditambahkan. Silakan upload foto galeri di bawah.');
+            ->with('success', flash_created('Ekskul') . ExtracurricularConstants::HINT_UPLOAD_GALLERY);
     }
 
-    /**
-     * Display the specified resource.
-     */
-    public function show(string $id)
-    {
-        //
-    }
-
-    /**
-     * Show the form for editing the specified resource.
+/**
+     * Tampilkan formulir edit data ekstrakurikuler dan galeri fotonya.
+     *
+     * @param \App\Models\Extracurricular $extracurricular
+     * @return \Illuminate\View\View
      */
     public function edit(Extracurricular $extracurricular)
     {
@@ -71,8 +74,12 @@ class ExtracurricularController extends Controller
         return view('backend.extracurriculars.edit', compact('extracurricular', 'categories'));
     }
 
-    /**
-     * Update the specified resource in storage.
+/**
+     * Perbarui data nama, kategori, deskripsi, dan jadwal kegiatan ekstrakurikuler.
+     *
+     * @param \App\Http\Requests\ExtracurricularRequest $request
+     * @param \App\Models\Extracurricular $extracurricular
+     * @return \Illuminate\Http\RedirectResponse
      */
     public function update(ExtracurricularRequest $request, Extracurricular $extracurricular)
     {
@@ -82,11 +89,14 @@ class ExtracurricularController extends Controller
         
         return redirect()
             ->route('admin.extracurriculars.index')
-            ->with('success', 'Ekskul Berhasil Diupdate');
+            ->with('success', flash_updated('Ekskul'));
     }
 
-    /**
-     * Remove the specified resource from storage.
+/**
+     * Hapus kegiatan ekstrakurikuler dan seluruh relasi foto galerinya dari storage.
+     *
+     * @param \App\Models\Extracurricular $extracurricular
+     * @return \Illuminate\Http\RedirectResponse
      */
     public function destroy(Extracurricular $extracurricular)
     {
@@ -94,6 +104,6 @@ class ExtracurricularController extends Controller
         
         return redirect()
             ->route('admin.extracurriculars.index')
-            ->with('success', 'Ekskul Berhasil Dihapus');
+            ->with('success', flash_deleted('Ekskul'));
     }
 }

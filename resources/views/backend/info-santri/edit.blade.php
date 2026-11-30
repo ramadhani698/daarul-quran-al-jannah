@@ -1,48 +1,21 @@
 @extends('backend.layouts')
-@section('title', 'Edit Prestasi')
-
+@section('title', 'Edit Info Santri')
 @section('content')
-<div class="content-header">
-    <div class="container-fluid">
-        <div class="row mb-2">
-            <div class="col-sm-6">
-                <h1 class="m-0">Edit Prestasi</h1>
-            </div>
-            <div class="col-sm-6">
-                <ol class="breadcrumb float-sm-right">
-                    <li class="breadcrumb-item">
-                        <a href="{{ route('admin.info-santri.index') }}">Info Santri</a>
-                    </li>
-                    <li class="breadcrumb-item active">Edit</li>
-                </ol>
-            </div>
-        </div>
+
+<div class="flex items-center justify-between mb-6">
+    <div>
+        <h1 class="text-2xl font-bold text-gray-800">Edit Info Santri</h1>
+        <p class="text-sm text-gray-500 mt-0.5">Perbarui informasi prestasi santri</p>
     </div>
+    <a href="{{ route('admin.info-santri.index') }}" class="flex items-center gap-2 px-4 py-2 rounded-xl border border-gray-200 text-gray-700 text-sm font-medium hover:bg-gray-50 transition-colors">
+        <x-lucide-arrow-left class="w-4 h-4" />
+        Kembali
+    </a>
 </div>
 
-<section class="content">
-    <div class="container-fluid">
-        <div class="card card-warning">
-            <div class="card-header">
-                <h3 class="card-title">Form Edit Prestasi</h3>
-            </div>
-            <form action="{{ route('admin.info-santri.update', $infoSantri) }}"
-                  method="POST" enctype="multipart/form-data">
-                @csrf
-                @method('PUT')
-                <div class="card-body">
-                    @include('backend.info-santri._form')
-                </div>
-                <div class="card-footer">
-                    <button type="submit" class="btn btn-warning">
-                        <i class="fas fa-save mr-1"></i> Update
-                    </button>
-                    <a href="{{ route('admin.info-santri.index') }}" class="btn btn-secondary ml-2">
-                        <i class="fas fa-arrow-left mr-1"></i> Kembali
-                    </a>
-                </div>
-            </form>
-        </div>
-    </div>
-</section>
+<div class="rounded-2xl border border-gray-100 shadow-sm bg-white p-6">
+    <form action="{{ route('admin.info-santri.update', $infoSantri) }}" method="POST" enctype="multipart/form-data">
+        @include('backend.info-santri._form')
+    </form>
+</div>
 @endsection

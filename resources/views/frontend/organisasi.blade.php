@@ -35,7 +35,9 @@
                             id="ketua-ostdaqu-btn"
                             style="cursor: pointer;"
                         >
-                            <div class="position-icon">{{ $ketuaOstdaqu->icon }}</div>
+                            <div class="position-icon">
+                                <x-dynamic-component :component="'lucide-' . ($ketuaOstdaqu->icon ?: 'landmark')" class="w-8 h-8 mx-auto" />
+                            </div>
                             <h3>{{ $ketuaOstdaqu->jabatan }}</h3>
                             <p>{{ $ketuaOstdaqu->nama }}</p>
                         </div>
@@ -51,7 +53,9 @@
                     >
                         @foreach($anggotaOstdaqu as $anggota)
                         <div class="position-card">
-                            <div class="position-icon">{{ $anggota->icon }}</div>
+                            <div class="position-icon">
+                                <x-dynamic-component :component="'lucide-' . ($anggota->icon ?: 'users')" class="w-8 h-8 mx-auto" />
+                            </div>
                             <h3>{{ $anggota->jabatan }}</h3>
                             <p>{{ $anggota->nama }}</p>
                         </div>
@@ -64,7 +68,9 @@
                     <div class="structure-level">
                         @forelse($mudabbir as $kamar => $items)
                         <div class="position-card">
-                            <div class="position-icon">👨‍💼</div>
+                            <div class="position-icon">
+                                <x-lucide-user-check class="w-8 h-8 mx-auto" />
+                            </div>
                             <h3>Mudabbir {{ $kamar }}</h3>
                             @foreach($items as $item)
                                 <p>{{ $item->nama }}</p>
@@ -85,7 +91,9 @@
                             id="ketua-kelas-btn"
                             style="cursor: pointer;"
                         >
-                            <div class="position-icon">📚</div>
+                            <div class="position-icon">
+                                <x-lucide-book-open class="w-8 h-8 mx-auto" />
+                            </div>
                             <h3>Ketua Kelas</h3>
                             <p>Per Jenjang</p>
                         </div>
@@ -95,7 +103,9 @@
                             id="ketua-asrama-btn"
                             style="cursor: pointer;"
                         >
-                            <div class="position-icon">🏢</div>
+                            <div class="position-icon">
+                                <x-lucide-building-2 class="w-8 h-8 mx-auto" />
+                            </div>
                             <h3>Ketua Asrama</h3>
                             <p>Per Asrama</p>
                         </div>
@@ -110,7 +120,9 @@
                     >
                         @foreach($ketuaKelas as $kelas)
                         <div class="position-card">
-                            <div class="position-icon">{{ $kelas->icon }}</div>
+                            <div class="position-icon">
+                                <x-dynamic-component :component="'lucide-' . ($kelas->icon ?: 'book-open')" class="w-8 h-8 mx-auto" />
+                            </div>
                             <h3>Ketua Kelas {{ $kelas->nama_kelas }}</h3>
                             <p>{{ $kelas->nama_ketua }}</p>
                         </div>
@@ -125,7 +137,9 @@
                     >
                         @foreach($ketuaAsrama as $asrama)
                         <div class="position-card">
-                            <div class="position-icon">{{ $asrama->icon }}</div>
+                            <div class="position-icon">
+                                <x-dynamic-component :component="'lucide-' . ($asrama->icon ?: 'building-2')" class="w-8 h-8 mx-auto" />
+                            </div>
                             <h3>Ketua Asrama <br>{{ $asrama->nama_asrama }}</h3>
                             <p>{{ $asrama->nama_ketua }}</p>
                         </div>

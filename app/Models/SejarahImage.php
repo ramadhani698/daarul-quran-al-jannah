@@ -3,10 +3,18 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Attributes\ObservedBy;
+use App\Observers\MediaCleanupObserver;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 
+#[ObservedBy([MediaCleanupObserver::class])]
 class SejarahImage extends Model
 {
+    /**
+     * Kolom media yang dikelola oleh MediaCleanupObserver.
+     */
+    public string $mediaColumn = 'gambar';
+
     use HasFactory;
 
     protected $fillable = [
@@ -16,6 +24,16 @@ class SejarahImage extends Model
     ];
 
     // Relasi balik ke induknya (Sejarah Pesantren / Yayasan)
+    /**
+
+     * Relasi Eloquent untuk sejarah.
+
+     *
+
+     * @return \Illuminate\Database\Eloquent\Relations\Relation
+
+     */
+
     public function sejarah()
     {
         return $this->belongsTo(Sejarah::class);

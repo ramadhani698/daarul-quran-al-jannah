@@ -1,231 +1,95 @@
 @extends('backend.layouts')
-
 @section('title', 'Tambah Ekstrakurikuler')
-
 @section('content')
 
-<!-- Header -->
-<section class="content-header">
-    <div class="container-fluid">
+<div class="flex items-center justify-between mb-6">
+    <div>
+        <h1 class="text-2xl font-bold text-gray-800">Tambah Ekstrakurikuler</h1>
+        <p class="text-sm text-gray-500 mt-0.5">Tambahkan kegiatan ekstrakurikuler baru</p>
+    </div>
+    <a href="{{ route('admin.extracurriculars.index') }}" class="flex items-center gap-2 px-4 py-2 rounded-xl border border-gray-200 text-gray-700 text-sm font-medium hover:bg-gray-50 transition-colors">
+        <x-lucide-arrow-left class="w-4 h-4" />
+        Kembali
+    </a>
+</div>
 
-        <div class="row mb-2">
+<div class="rounded-2xl border border-gray-100 shadow-sm bg-white p-6">
+    <form action="{{ route('admin.extracurriculars.store') }}" method="POST">
+        @csrf
+        @if($errors->any())
+            <div class="bg-red-50 border border-red-200 text-red-700 p-4 rounded-xl flex items-center gap-2 text-sm mb-6">
+                <x-lucide-alert-circle class="w-4 h-4 shrink-0" />
+                Mohon periksa kembali form di bawah
+            </div>
+        @endif
 
-            <div class="col-sm-6">
-                <h1>Tambah Ekstrakurikuler</h1>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Kategori <span class="text-red-500">*</span></label>
+                <select name="category_id" class="w-full px-3 py-2 border @error('category_id') border-red-300 focus:ring-red-500 @else border-gray-200 focus:ring-primary-500 @enderror rounded-lg text-sm focus:outline-none focus:ring-2 focus:border-transparent">
+                    <option value="">-- Pilih Kategori --</option>
+                    @foreach($categories as $cat)
+                        <option value="{{ $cat->id }}" {{ old('category_id') == $cat->id ? 'selected' : '' }}>{{ $cat->name }}</option>
+                    @endforeach
+                </select>
+                <x-form.error name="category_id" />
             </div>
 
-            <div class="col-sm-6 text-right">
-
-                <a href="{{ route('admin.extracurriculars.index') }}"
-                   class="btn btn-secondary">
-
-                    <i class="fas fa-arrow-left"></i>
-                    Kembali
-
-                </a>
-
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Judul <span class="text-red-500">*</span></label>
+                <input type="text" name="title" value="{{ old('title') }}"
+                       class="w-full px-3 py-2 border @error('title') border-red-300 focus:ring-red-500 @else border-gray-200 focus:ring-primary-500 @enderror rounded-lg text-sm focus:outline-none focus:ring-2 focus:border-transparent"
+                       placeholder="Contoh: Marawis">
+                <x-form.error name="title" />
             </div>
 
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Icon (FontAwesome)</label>
+                <input type="text" name="icon" value="{{ old('icon') }}"
+                       class="w-full px-3 py-2 border border-gray-200 focus:ring-primary-500 rounded-lg text-sm focus:outline-none focus:ring-2 focus:border-transparent"
+                       placeholder="fas fa-drum">
+                <x-form.error name="icon" />
+            </div>
+
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Urutan</label>
+                <input type="number" name="order" value="{{ old('order', 0) }}" min="0"
+                       class="w-full px-3 py-2 border border-gray-200 focus:ring-primary-500 rounded-lg text-sm focus:outline-none focus:ring-2 focus:border-transparent">
+                <x-form.error name="order" />
+            </div>
+
+            <div class="md:col-span-2">
+                <label class="block text-sm font-medium text-gray-700 mb-1">Deskripsi Singkat</label>
+                <textarea name="short_description" rows="2"
+                          class="w-full px-3 py-2 border border-gray-200 focus:ring-primary-500 rounded-lg text-sm focus:outline-none focus:ring-2 focus:border-transparent"
+                          placeholder="Deskripsi singkat untuk card">{{ old('short_description') }}</textarea>
+                <x-form.error name="short_description" />
+            </div>
+
+            <div class="md:col-span-2">
+                <label class="block text-sm font-medium text-gray-700 mb-1">Deskripsi Lengkap</label>
+                <textarea name="description" rows="5"
+                          class="w-full px-3 py-2 border border-gray-200 focus:ring-primary-500 rounded-lg text-sm focus:outline-none focus:ring-2 focus:border-transparent"
+                          placeholder="Deskripsi lengkap ekstrakurikuler">{{ old('description') }}</textarea>
+                <x-form.error name="description" />
+            </div>
+
+            <div class="flex items-center gap-3">
+                <label class="relative inline-flex items-center cursor-pointer">
+                    <input type="checkbox" name="is_active" value="1" class="sr-only peer" checked>
+                    <div class="w-11 h-6 bg-gray-200 peer-focus:ring-2 peer-focus:ring-primary-500 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary-600"></div>
+                </label>
+                <span class="text-sm text-gray-700">Aktifkan</span>
+            </div>
         </div>
 
-    </div>
-</section>
-
-<!-- Main Content -->
-<section class="content">
-    <div class="container-fluid">
-
-        <div class="card card-primary card-outline">
-
-            <div class="card-header">
-                <h3 class="card-title">
-                    Form Tambah Ekstrakurikuler
-                </h3>
-            </div>
-
-            <form action="{{ route('admin.extracurriculars.store') }}"
-                  method="POST">
-
-                @csrf
-
-                <div class="card-body">
-
-                    {{-- Kategori --}}
-                    <div class="form-group">
-                        <label>Kategori</label>
-
-                        <select name="category_id"
-                                class="form-control @error('category_id') is-invalid @enderror">
-
-                            <option value="">-- Pilih Kategori --</option>
-
-                            @foreach ($categories as $category)
-                                <option value="{{ $category->id }}"
-                                    {{ old('category_id') == $category->id ? 'selected' : '' }}>
-                                    {{ $category->name }}
-                                </option>
-                            @endforeach
-
-                        </select>
-
-                        @error('category_id')
-                            <div class="invalid-feedback">
-                                {{ $message }}
-                            </div>
-                        @enderror
-                    </div>
-
-                    {{-- Judul --}}
-                    <div class="form-group">
-                        <label>Judul Ekstrakurikuler</label>
-
-                        <input type="text"
-                               name="title"
-                               value="{{ old('title') }}"
-                               class="form-control @error('title') is-invalid @enderror"
-                               placeholder="Contoh: Marawis">
-
-                        @error('title')
-                            <div class="invalid-feedback">
-                                {{ $message }}
-                            </div>
-                        @enderror
-                    </div>
-
-                    {{-- Icon --}}
-                    <div class="form-group">
-                        <label>Icon (FontAwesome)</label>
-
-                        <input type="text"
-                               name="icon"
-                               value="{{ old('icon') }}"
-                               class="form-control @error('icon') is-invalid @enderror"
-                               placeholder="fas fa-drum">
-
-                        @error('icon')
-                            <div class="invalid-feedback">
-                                {{ $message }}
-                            </div>
-                        @enderror
-                    </div>
-
-                    {{-- Deskripsi Singkat --}}
-                    <div class="form-group">
-                        <label>Deskripsi Singkat</label>
-
-                        <textarea name="short_description"
-                                rows="3"
-                                class="form-control @error('short_description') is-invalid @enderror"
-                                placeholder="Deskripsi singkat untuk card">{{ old('short_description') }}</textarea>
-
-                        @error('short_description')
-                            <div class="invalid-feedback">{{ $message }}</div>
-                        @enderror
-                    </div>
-
-                    {{-- Deskripsi Panjang --}}
-                    <div class="form-group">
-                        <label>Deskripsi Lengkap</label>
-
-                        <textarea name="description"
-                                id="description"
-                                rows="6"
-                                class="form-control @error('description') is-invalid @enderror"
-                                placeholder="Deskripsi detail untuk modal">{{ old('description') }}</textarea>
-
-                        @error('description')
-                            <div class="invalid-feedback">{{ $message }}</div>
-                        @enderror
-                    </div>
-
-                    <div class="row">
-
-                        {{-- Order --}}
-                        <div class="col-md-6">
-                            <div class="form-group">
-                                <label>Urutan</label>
-
-                                <input type="number"
-                                       name="order"
-                                       value="{{ old('order', 0) }}"
-                                       class="form-control @error('order') is-invalid @enderror">
-
-                                @error('order')
-                                    <div class="invalid-feedback">
-                                        {{ $message }}
-                                    </div>
-                                @enderror
-                            </div>
-                        </div>
-
-                        {{-- Status --}}
-                        <div class="col-md-6">
-                            <div class="form-group">
-                                <label>Status</label>
-
-                                <select name="is_active"
-                                        class="form-control @error('is_active') is-invalid @enderror">
-
-                                    <option value="1" {{ old('is_active', 1) == 1 ? 'selected' : '' }}>
-                                        Aktif
-                                    </option>
-
-                                    <option value="0" {{ old('is_active') == 0 ? 'selected' : '' }}>
-                                        Nonaktif
-                                    </option>
-
-                                </select>
-
-                                @error('is_active')
-                                    <div class="invalid-feedback">
-                                        {{ $message }}
-                                    </div>
-                                @enderror
-                            </div>
-                        </div>
-
-                    </div>
-
-                    {{-- INFO GALLERY --}}
-                    <div class="alert alert-info mb-0">
-                        <i class="fas fa-info-circle"></i>
-                        Foto galeri dapat diupload setelah data ekstrakurikuler disimpan.
-                    </div>
-
-                </div>
-
-                <div class="card-footer text-right">
-
-                    <button type="submit" class="btn btn-primary">
-                        <i class="fas fa-save"></i>
-                        Simpan Ekstrakurikuler
-                    </button>
-
-                </div>
-
-            </form>
-
+        <div class="flex items-center gap-3 mt-6 pt-6 border-t border-gray-100">
+            <button type="submit" class="flex items-center gap-2 px-4 py-2 rounded-xl bg-primary-600 hover:bg-primary-700 text-white text-sm font-medium transition-colors">
+                <x-lucide-save class="w-4 h-4" />
+                Simpan
+            </button>
+            <a href="{{ route('admin.extracurriculars.index') }}" class="px-4 py-2 rounded-xl border border-gray-200 text-gray-700 text-sm font-medium hover:bg-gray-50 transition-colors">Batal</a>
         </div>
-
-    </div>
-</section>
-
-@push('scripts')
-<script src="https://cdn.ckeditor.com/ckeditor5/41.4.2/classic/ckeditor.js"></script>
-<script>
-    ClassicEditor
-        .create(document.querySelector('#description'), {
-            toolbar: [
-                'heading', '|',
-                'bold', 'italic', 'underline', '|',
-                'bulletedList', 'numberedList', '|',
-                'blockQuote', 'link', '|',
-                'undo', 'redo'
-            ],
-            language: 'id',
-        })
-        .catch(error => console.error(error));
-</script>
-@endpush
-
+    </form>
+</div>
 @endsection

@@ -2,130 +2,150 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Constants\PaginationConstants;
+use App\Constants\StorageConstants;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\ProdukRequest;
 use App\Models\Produk;
-use Illuminate\Support\Facades\Storage;
-
+use App\Services\MediaUploadService;
+use App\Traits\HandlesReorder;
+use App\Traits\HandlesToggleActive;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\View\View;
 
 class ProdukController extends Controller
 {
+    use HandlesReorder, HandlesToggleActive;
+
     /**
-     * Display a listing of the resource.
+     * @param MediaUploadService $mediaUploadService
      */
-    public function index()
+    public function __construct(
+        protected MediaUploadService $mediaUploadService
+    ) {}
+
+    /**
+     * Tampilkan katalog produk unit usaha/koperasi pondok terpaginasi.
+     *
+     * @return View
+     */
+    public function index(): View
     {
-        $produks = Produk::order()->paginate(10);
+        $produks = Produk::orderBy('urutan')
+            ->latest()
+            ->paginate(PaginationConstants::ADMIN_PRODUK);
 
         return view('backend.produk.index', compact('produks'));
     }
 
     /**
-     * Show the form for creating a new resource.
+     * Tampilkan formulir penambahan produk baru ke katalog.
+     *
+     * @return View
      */
-    public function create()
+    public function create(): View
     {
         return view('backend.produk.create');
     }
 
     /**
-     * Store a newly created resource in storage.
+     * Unggah foto produk dan simpan data harga, kategori, dan deskripsi produk.
+     *
+     * @param ProdukRequest $request
+     * @return RedirectResponse
      */
-    public function store(ProdukRequest $request)
+    public function store(ProdukRequest $request): RedirectResponse
     {
         $data = $request->validated();
-        
-        if($request->hasFile('gambar')) {
-            $data['gambar'] = $request->file('gambar')->store('produk', 'public');
+
+        if ($request->hasFile('gambar')) {
+            $data['gambar'] = $this->mediaUploadService->replace(null, $request->file('gambar'), StorageConstants::PATH_PRODUK);
         }
+
+        $data['urutan'] = (Produk::max('urutan') ?? 0) + 1;
 
         Produk::create($data);
 
         return redirect()
             ->route('admin.produk.index')
-            ->with('success', 'Produk berhasil dibuat');
+            ->with('success', flash_created('Produk'));
     }
 
     /**
-     * Display the specified resource.
+     * Tampilkan formulir edit data dan foto produk koperasi.
+     *
+     * @param Produk $produk
+     * @return View
      */
-    public function show(string $id)
-    {
-        //
-    }
-
-    /**
-     * Show the form for editing the specified resource.
-     */
-    public function edit(Produk $produk)
+    public function edit(Produk $produk): View
     {
         return view('backend.produk.edit', compact('produk'));
     }
 
     /**
-     * Update the specified resource in storage.
+     * Perbarui data produk dan bersihkan gambar lama dari storage jika diunggah gambar baru.
+     *
+     * @param ProdukRequest $request
+     * @param Produk $produk
+     * @return RedirectResponse
      */
-    public function update(ProdukRequest $request, Produk $produk)
+    public function update(ProdukRequest $request, Produk $produk): RedirectResponse
     {
         $data = $request->validated();
 
-        if($request->hasFile('gambar')) {
-            // hapus gambar lama
-            if($produk->gambar && Storage::disk('public')->exists($produk->gambar)) {
-                Storage::disk('public')->delete($produk->gambar);
-            }
+        if (!isset($data['urutan']) || is_null($data['urutan'])) {
+            unset($data['urutan']);
+        }
 
-            // simpan gambar baru
-            $data['gambar'] = $request->file('gambar')->store('produk', 'public');
-        } else {
-            // pertahankan gambar lama
-            unset($data['gambar']);
+        if ($request->hasFile('gambar')) {
+            $data['gambar'] = $this->mediaUploadService->replace($produk->gambar, $request->file('gambar'), StorageConstants::PATH_PRODUK);
         }
 
         $produk->update($data);
 
         return redirect()
             ->route('admin.produk.index')
-            ->with('success', 'Produk berhasil diperbarui');
+            ->with('success', flash_updated('Produk'));
     }
 
     /**
-     * Remove the specified resource from storage.
+     * Hapus data produk (berkas gambar dihapus otomatis oleh MediaCleanupObserver).
+     *
+     * @param Produk $produk
+     * @return RedirectResponse
      */
-    public function destroy(Produk $produk)
+    public function destroy(Produk $produk): RedirectResponse
     {
-        if($produk->gambar && Storage::disk('public')->exists($produk->gambar)) {
-            Storage::disk('public')->delete($produk->gambar);
-        }
-
         $produk->delete();
 
         return redirect()
             ->route('admin.produk.index')
-            ->with('success', 'Produk berhasil dihapus');
+            ->with('success', flash_deleted('Produk'));
     }
 
-    public function updateOrder(Request $request)
+    /**
+     * Perbarui urutan urut katalog produk via AJAX.
+     *
+     * @param Request $request
+     * @return JsonResponse
+     */
+    public function updateOrder(Request $request): JsonResponse
     {
-        $request->validate([
-            'orders'   => ['required', 'array'],
-            'orders.*' => ['integer', 'exists:produks,id'],
-        ]);
-
-        foreach ($request->orders as $urutan => $id) {
-            Produk::where('id', $id)->update(['urutan' => $urutan + 1]);
-        }
+        $this->reorderModels(Produk::class, $request->input('order', []), 'urutan');
 
         return response()->json(['success' => true]);
     }
 
-    public function toggleActive(Produk $produk)
+    /**
+     * Toggle status aktif/publikasi produk secara instan via AJAX.
+     *
+     * @param Produk $produk
+     * @return JsonResponse
+     */
+    public function toggleActive(Produk $produk): JsonResponse
     {
-        $produk->update(['is_active' => !$produk->is_active]);
-
-        return response()->json([
-            'success'   => true,
-            'is_active' => $produk->is_active,
-        ]);
+        return $this->toggleActiveStatus($produk, 'is_active');
     }
 }

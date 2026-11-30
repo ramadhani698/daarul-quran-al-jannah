@@ -6,13 +6,16 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Http\Requests\CuriculumSectionRequest;
 use App\Models\CuriculumSection;
+use App\Constants\InfoAkademikConstants;
 use App\Models\CuriculumItem;
 
 
 class CuriculumSectionController extends Controller
 {
-    /**
-     * Display a listing of the resource.
+/**
+     * Tampilkan informasi section utama kurikulum beserta daftar item kurikulumnya.
+     *
+     * @return \Illuminate\View\View
      */
     public function index()
     {
@@ -21,16 +24,21 @@ class CuriculumSectionController extends Controller
         return view('backend.curiculum.index', compact('section', 'items'));
     }
 
-    /**
-     * Show the form for creating a new resource.
+/**
+     * Tampilkan formulir pembuatan section kurikulum jika belum ada.
+     *
+     * @return \Illuminate\View\View
      */
     public function create()
     {
         return view('backend.curiculum.create');
     }
 
-    /**
-     * Store a newly created resource in storage.
+/**
+     * Simpan data konfigurasi section kurikulum baru.
+     *
+     * @param \App\Http\Requests\CuriculumSectionRequest $request
+     * @return \Illuminate\Http\RedirectResponse
      */
     public function store(CuriculumSectionRequest $request)
     {
@@ -38,19 +46,14 @@ class CuriculumSectionController extends Controller
 
         return redirect()
             ->route('admin.curiculum-section.index')
-            ->with('success', 'Section Berhasil Ditambahkan');
+            ->with('success', flash_created('Section'));
     }
 
-    /**
-     * Display the specified resource.
-     */
-    public function show(string $id)
-    {
-        //
-    }
-
-    /**
-     * Show the form for editing the specified resource.
+/**
+     * Tampilkan formulir edit section kurikulum.
+     *
+     * @param int $id
+     * @return \Illuminate\View\View|\Illuminate\Http\RedirectResponse
      */
     public function edit()
     {
@@ -59,14 +62,18 @@ class CuriculumSectionController extends Controller
         if (!$section) {
             return redirect()
                 ->route('admin.curiculum-section.index')
-                ->with('error', 'Section belum dibuat');
+                ->with('error', InfoAkademikConstants::MSG_SECTION_NOT_CREATED);
         }
 
         return view('backend.curiculum.edit', compact('section'));
     }
 
-    /**
-     * Update the specified resource in storage.
+/**
+     * Perbarui judul dan deskripsi section kurikulum.
+     *
+     * @param \App\Http\Requests\CuriculumSectionRequest $request
+     * @param int $id
+     * @return \Illuminate\Http\RedirectResponse
      */
     public function update(CuriculumSectionRequest $request)
     {
@@ -75,22 +82,15 @@ class CuriculumSectionController extends Controller
         if (!$section) {
             return redirect()
                 ->route('admin.curiculum-section.index')
-                ->with('error', 'Section belum ditemukan');
+                ->with('error', InfoAkademikConstants::MSG_SECTION_NOT_FOUND);
         }
 
         $section->update($request->validated());
 
         return redirect()
             ->route('admin.curiculum-section.index')
-            ->with('success', 'Section berhasil diupdate');
+            ->with('success', flash_updated('Section'));
 
     }
 
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy(string $id)
-    {
-        //
-    }
 }

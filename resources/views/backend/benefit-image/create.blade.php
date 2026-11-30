@@ -1,210 +1,83 @@
 @extends('backend.layouts')
-
 @section('title', 'Kelola Gambar Benefit')
-
 @section('content')
 
-<section class="content-header">
-    <div class="container-fluid">
+<div class="flex items-center justify-between mb-6">
+    <div>
+        <h1 class="text-2xl font-bold text-gray-800">Kelola Gambar Benefit</h1>
+        <p class="text-sm text-gray-500 mt-0.5">Upload 3 gambar benefit (kiri, tengah, kanan)</p>
+    </div>
+    <a href="{{ route('admin.benefit.index') }}" class="flex items-center gap-2 px-4 py-2 rounded-xl border border-gray-200 text-gray-700 text-sm font-medium hover:bg-gray-50 transition-colors">
+        <x-lucide-arrow-left class="w-4 h-4" />
+        Kembali
+    </a>
+</div>
 
-        <div class="row mb-2">
+<div class="rounded-2xl border border-gray-100 shadow-sm bg-white p-6">
+    <form action="{{ route('admin.benefit-image.store-or-update') }}" method="POST" enctype="multipart/form-data">
+        @csrf
+        @if($errors->any())
+            <div class="bg-red-50 border border-red-200 text-red-700 p-4 rounded-xl flex items-center gap-2 text-sm mb-6">
+                <x-lucide-alert-circle class="w-4 h-4 shrink-0" />
+                Mohon periksa kembali form di bawah
+            </div>
+        @endif
 
-            <div class="col-sm-6">
-                <h1>Kelola Gambar Benefit</h1>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            {{-- Kiri --}}
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">Gambar Kiri</label>
+                <img id="previewLeft"
+                     src="{{ isset($images['left']) ? asset('storage/' . $images['left']->image) : '' }}"
+                     class="w-full h-40 object-cover rounded-xl mb-2 {{ isset($images['left']) ? '' : 'hidden' }}">
+                <input type="file" name="left_image" id="leftImageInput" accept="image/*"
+                       class="w-full px-3 py-2 border @error('left_image') border-red-300 @else border-gray-200 @enderror rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary-500">
+                <x-form.error name="left_image" />
             </div>
 
-            <div class="col-sm-6 text-right">
-                <a href="{{ route('admin.benefit.index') }}"
-                   class="btn btn-secondary">
-
-                    <i class="fas fa-arrow-left"></i>
-                    Kembali
-
-                </a>
+            {{-- Tengah --}}
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">Gambar Tengah</label>
+                <img id="previewCenter"
+                     src="{{ isset($images['center']) ? asset('storage/' . $images['center']->image) : '' }}"
+                     class="w-full h-40 object-cover rounded-xl mb-2 {{ isset($images['center']) ? '' : 'hidden' }}">
+                <input type="file" name="center_image" id="centerImageInput" accept="image/*"
+                       class="w-full px-3 py-2 border @error('center_image') border-red-300 @else border-gray-200 @enderror rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary-500">
+                <x-form.error name="center_image" />
             </div>
 
+            {{-- Kanan --}}
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">Gambar Kanan</label>
+                <img id="previewRight"
+                     src="{{ isset($images['right']) ? asset('storage/' . $images['right']->image) : '' }}"
+                     class="w-full h-40 object-cover rounded-xl mb-2 {{ isset($images['right']) ? '' : 'hidden' }}">
+                <input type="file" name="right_image" id="rightImageInput" accept="image/*"
+                       class="w-full px-3 py-2 border @error('right_image') border-red-300 @else border-gray-200 @enderror rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary-500">
+                <x-form.error name="right_image" />
+            </div>
         </div>
 
-    </div>
-</section>
-
-<section class="content">
-    <div class="container-fluid">
-
-        <div class="card card-primary card-outline">
-
-            <div class="card-header">
-                <h3 class="card-title">
-                    Form Gambar Benefit
-                </h3>
-            </div>
-
-            <form action="{{ route('admin.benefit-image.store-or-update') }}"
-                  method="POST"
-                  enctype="multipart/form-data">
-
-                @csrf
-
-                <div class="card-body">
-
-                    <div class="row">
-
-                        {{-- LEFT IMAGE --}}
-                        <div class="col-md-4">
-
-                            <div class="form-group">
-
-                                <label>Left Image</label>
-
-                                <div class="mb-3 text-center">
-
-                                    <img
-                                        id="previewLeft"
-                                        src="{{ isset($images['left']) 
-                                                ? asset('storage/' . $images['left']->image)
-                                                : 'https://placehold.co/400x300?text=Left+Image' }}"
-                                        class="img-fluid rounded shadow-sm"
-                                        style="height: 220px; width:100%; object-fit:cover;">
-
-                                </div>
-
-                                <input type="file"
-                                       name="left_image"
-                                       id="leftImageInput"
-                                       class="form-control @error('left_image') is-invalid @enderror"
-                                       accept="image/*">
-
-                                @error('left_image')
-                                    <div class="invalid-feedback">
-                                        {{ $message }}
-                                    </div>
-                                @enderror
-
-                            </div>
-
-                        </div>
-
-                        {{-- CENTER IMAGE --}}
-                        <div class="col-md-4">
-
-                            <div class="form-group">
-
-                                <label>Center Image</label>
-
-                                <div class="mb-3 text-center">
-
-                                    <img
-                                        id="previewCenter"
-                                        src="{{ isset($images['center']) 
-                                                ? asset('storage/' . $images['center']->image)
-                                                : 'https://placehold.co/400x300?text=Center+Image' }}"
-                                        class="img-fluid rounded shadow-sm"
-                                        style="height: 220px; width:100%; object-fit:cover;">
-
-                                </div>
-
-                                <input type="file"
-                                       name="center_image"
-                                       id="centerImageInput"
-                                       class="form-control @error('center_image') is-invalid @enderror"
-                                       accept="image/*">
-
-                                @error('center_image')
-                                    <div class="invalid-feedback">
-                                        {{ $message }}
-                                    </div>
-                                @enderror
-
-                            </div>
-
-                        </div>
-
-                        {{-- RIGHT IMAGE --}}
-                        <div class="col-md-4">
-
-                            <div class="form-group">
-
-                                <label>Right Image</label>
-
-                                <div class="mb-3 text-center">
-
-                                    <img
-                                        id="previewRight"
-                                        src="{{ isset($images['right']) 
-                                                ? asset('storage/' . $images['right']->image)
-                                                : 'https://placehold.co/400x300?text=Right+Image' }}"
-                                        class="img-fluid rounded shadow-sm"
-                                        style="height: 220px; width:100%; object-fit:cover;">
-
-                                </div>
-
-                                <input type="file"
-                                       name="right_image"
-                                       id="rightImageInput"
-                                       class="form-control @error('right_image') is-invalid @enderror"
-                                       accept="image/*">
-
-                                @error('right_image')
-                                    <div class="invalid-feedback">
-                                        {{ $message }}
-                                    </div>
-                                @enderror
-
-                            </div>
-
-                        </div>
-
-                    </div>
-
-                </div>
-
-                <div class="card-footer text-right">
-
-                    <button type="submit"
-                            class="btn btn-primary">
-
-                        <i class="fas fa-save"></i>
-
-                        {{ count($images) >= 3 
-                            ? 'Update Gambar'
-                            : 'Simpan Gambar' }}
-
-                    </button>
-
-                </div>
-
-            </form>
-
+        <div class="flex items-center gap-3 mt-6 pt-6 border-t border-gray-100">
+            <button type="submit" class="flex items-center gap-2 px-4 py-2 rounded-xl bg-primary-600 hover:bg-primary-700 text-white text-sm font-medium transition-colors">
+                <x-lucide-save class="w-4 h-4" />
+                {{ count($images) >= 3 ? 'Update Gambar' : 'Simpan Gambar' }}
+            </button>
+            <a href="{{ route('admin.benefit.index') }}" class="px-4 py-2 rounded-xl border border-gray-200 text-gray-700 text-sm font-medium hover:bg-gray-50 transition-colors">Batal</a>
         </div>
-
-    </div>
-</section>
-
+    </form>
+</div>
 @endsection
-
 @push('scripts')
-
 <script>
-
 function setupPreview(inputId, previewId) {
-
-    const input = document.getElementById(inputId);
-    const preview = document.getElementById(previewId);
-
-    input.addEventListener('change', function(event) {
-
-        const file = event.target.files[0];
-
-        if (file) {
-            preview.src = URL.createObjectURL(file);
-        }
-
+    document.getElementById(inputId).addEventListener('change', function(e) {
+        const preview = document.getElementById(previewId);
+        if (e.target.files[0]) { preview.src = URL.createObjectURL(e.target.files[0]); preview.classList.remove('hidden'); }
     });
-
 }
-
 setupPreview('leftImageInput', 'previewLeft');
 setupPreview('centerImageInput', 'previewCenter');
 setupPreview('rightImageInput', 'previewRight');
-
 </script>
+@endpush
