@@ -44,7 +44,7 @@
                         </td>
                         <td class="text-center">
                             <a href="{{ route('admin.info-akademik.prestasi.edit', $item) }}"
-                               class="btn btn-warning btn-xs">
+                               class="btn btn-outline-warning btn-xs">
                                 <i class="fas fa-edit"></i>
                             </a>
                             <form action="{{ route('admin.info-akademik.prestasi.destroy', $item) }}"
@@ -53,7 +53,7 @@
                                   onsubmit="return confirm('Hapus prestasi ini?')">
                                 @csrf
                                 @method('DELETE')
-                                <button type="submit" class="btn btn-danger btn-xs">
+                                <button type="submit" class="btn btn-outline-danger btn-xs">
                                     <i class="fas fa-trash"></i>
                                 </button>
                             </form>

@@ -46,53 +46,14 @@
                             @csrf
                             <div class="card-body">
 
-                                {{-- Icon --}}
+                                {{-- Ikon --}}
                                 <div class="form-group">
-                                    <label>Kelas Ikon <span class="text-danger">*</span></label>
-                                    <div class="input-group">
-                                        <div class="input-group-prepend">
-                                            <span class="input-group-text bg-light">
-                                                <i id="iconPreview" class="fas fa-star text-primary"></i>
-                                            </span>
-                                        </div>
-                                        <input type="text" name="icon" id="iconInput"
-                                               class="form-control @error('icon') is-invalid @enderror"
-                                               value="{{ old('icon', 'fas fa-star') }}"
-                                               placeholder="fas fa-user-graduate">
-                                        @error('icon')
-                                            <span class="invalid-feedback d-block">{{ $message }}</span>
-                                        @enderror
-                                    </div>
-                                    <small class="form-text text-muted">
-                                        Gunakan kelas dari <a href="https://fontawesome.com/icons" target="_blank">Font Awesome</a>.
-                                        Contoh: <code>fas fa-user-graduate</code>, <code>fas fa-mosque</code>
-                                    </small>
+                                    <label>
+                                        Ikon <span class="text-danger">*</span>
+                                    </label>
 
-                                    {{-- Quick pick icons --}}
-                                    <div class="mt-2">
-                                        @foreach ([
-                                            'fas fa-user-graduate',
-                                            'fas fa-book-quran',
-                                            'fas fa-chalkboard-teacher',
-                                            'fas fa-mosque',
-                                            'fas fa-users',
-                                            'fas fa-star',
-                                            'fas fa-award',
-                                            'fas fa-graduation-cap',
-                                            'fas fa-heart',
-                                            'fas fa-school',
-                                            'fas fa-calendar-alt',
-                                        ] as $ic)
-                                            <button type="button"
-                                                    class="btn btn-outline-secondary btn-sm icon-picker mb-1"
-                                                    data-icon="{{ $ic }}" title="{{ $ic }}">
-                                                <i class="{{ $ic }}"></i>
-                                            </button>
-                                        @endforeach
-                                    </div>
+                                    @include('backend.partials.icon-picker')
                                 </div>
-
-                                <hr>
 
                                 {{-- Number --}}
                                 <div class="form-group">
@@ -117,18 +78,6 @@
                                            value="{{ old('label') }}"
                                            placeholder="Santri Aktif">
                                     @error('label')
-                                        <span class="invalid-feedback d-block">{{ $message }}</span>
-                                    @enderror
-                                </div>
-
-                                {{-- Order --}}
-                                <div class="form-group">
-                                    <label>Urutan Tampil</label>
-                                    <input type="number" name="order"
-                                           class="form-control @error('order') is-invalid @enderror"
-                                           value="{{ old('order', $nextOrder) }}"
-                                           min="0">
-                                    @error('order')
                                         <span class="invalid-feedback d-block">{{ $message }}</span>
                                     @enderror
                                 </div>

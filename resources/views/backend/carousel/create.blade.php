@@ -1,6 +1,6 @@
 @extends('backend.layouts')
 
-@section('title', 'Tambah Carousel')
+@section('title', 'Tambah Banner')
 
 @section('content')
 
@@ -11,7 +11,7 @@
 
                 <div class="row mb-2">
                     <div class="col-sm-6">
-                        <h1>Tambah Carousel</h1>
+                        <h1>Tambah Banner</h1>
                     </div>
 
                     <div class="col-sm-6 text-right">
@@ -34,7 +34,7 @@
 
                     <div class="card-header">
                         <h3 class="card-title">
-                            Form Tambah Carousel
+                            Form Tambah Banner
                         </h3>
                     </div>
 
@@ -48,7 +48,7 @@
 
                             {{-- Image --}}
                             <div class="form-group">
-                                <label>Gambar Carousel</label>
+                                <label>Gambar Banner</label>
 
                                 <input type="file"
                                     name="image"
@@ -71,23 +71,6 @@
                                     style="max-height: 300px; object-fit: cover;">
                             </div>
 
-                            {{-- Order --}}
-                            <div class="form-group">
-                                <label>Urutan Carousel</label>
-
-                                <input type="number"
-                                    name="order"
-                                    value="{{ old('order') }}"
-                                    class="form-control @error('order') is-invalid @enderror"
-                                    placeholder="Masukkan urutan carousel">
-
-                                @error('order')
-                                    <div class="invalid-feedback">
-                                        {{ $message }}
-                                    </div>
-                                @enderror
-                            </div>
-
                             {{-- Status --}}
                             <div class="form-group">
 
@@ -102,7 +85,7 @@
 
                                     <label class="custom-control-label"
                                         for="statusCarousel">
-                                        Aktifkan Carousel
+                                        Aktifkan Banner
                                     </label>
 
                                 </div>
@@ -115,7 +98,7 @@
 
                             <button type="submit" class="btn btn-primary">
                                 <i class="fas fa-save"></i>
-                                Simpan Carousel
+                                Simpan Banner
                             </button>
 
                         </div>

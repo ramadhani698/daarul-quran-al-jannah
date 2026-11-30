@@ -1,6 +1,6 @@
 @extends('backend.layouts')
 
-@section('title', 'Tambah kurikulum Item')
+@section('title', 'Tambah kurikulum')
 
 @section('content')
 
@@ -10,7 +10,7 @@
             <div class="row mb-2">
 
                 <div class="col-sm-6">
-                    <h1>Tambah Kurikulum Item</h1>
+                    <h1>Tambah Kurikulum</h1>
                 </div>
 
                 <div class="col-sm-6 text-right">
@@ -38,7 +38,7 @@
                 <div class="card-header">
 
                     <h3 class="card-title mb-0">
-                        Form Tambah Kurikulum Item
+                        Form Tambah Kurikulum
                     </h3>
 
                 </div>
@@ -50,33 +50,13 @@
 
                     <div class="card-body">
 
-                        {{-- Icon --}}
+                        {{-- Ikon --}}
                         <div class="form-group">
-
                             <label>
-                                Icon <span class="text-danger">*</span>
+                                Ikon <span class="text-danger">*</span>
                             </label>
 
-                            <input
-                                type="text"
-                                name="icon"
-                                class="form-control @error('icon') is-invalid @enderror"
-                                value="{{ old('icon') }}"
-                                placeholder="Contoh: fas fa-quran"
-                            >
-
-                            <small class="text-muted">
-                                Gunakan class icon Font Awesome.
-                            </small>
-
-                            @error('icon')
-
-                                <div class="invalid-feedback">
-                                    {{ $message }}
-                                </div>
-
-                            @enderror
-
+                            @include('backend.partials.icon-picker')
                         </div>
 
                         {{-- Title --}}
@@ -91,7 +71,7 @@
                                 name="title"
                                 class="form-control @error('title') is-invalid @enderror"
                                 value="{{ old('title') }}"
-                                placeholder="Masukkan judul item"
+                                placeholder="Contoh: Kurikulum Tahfidz"
                             >
 
                             @error('title')
@@ -115,36 +95,10 @@
                                 name="description"
                                 rows="5"
                                 class="form-control @error('description') is-invalid @enderror"
-                                placeholder="Masukkan deskripsi item"
+                                placeholder="Jelaskan singkat tentang kurikulum ini"
                             >{{ old('description') }}</textarea>
 
                             @error('description')
-
-                                <div class="invalid-feedback">
-                                    {{ $message }}
-                                </div>
-
-                            @enderror
-
-                        </div>
-
-                        {{-- Order --}}
-                        <div class="form-group">
-
-                            <label>
-                                Urutan <span class="text-danger">*</span>
-                            </label>
-
-                            <input
-                                type="number"
-                                name="order"
-                                min="1"
-                                class="form-control @error('order') is-invalid @enderror"
-                                value="{{ old('order') }}"
-                                placeholder="Masukkan urutan tampil"
-                            >
-
-                            @error('order')
 
                                 <div class="invalid-feedback">
                                     {{ $message }}
@@ -165,14 +119,11 @@
                                     id="is_active"
                                     name="is_active"
                                     value="1"
-                                    {{ old('is_active', true) ? 'checked' : '' }}
+                                    {{ (old() ? old('is_active') : true) ? 'checked' : '' }}
                                 >
 
-                                <label class="custom-control-label"
-                                       for="is_active">
-
-                                    Aktif
-
+                                <label class="custom-control-label" for="is_active">
+                                    Tampilkan di website
                                 </label>
 
                             </div>

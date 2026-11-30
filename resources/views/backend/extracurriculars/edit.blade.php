@@ -75,20 +75,16 @@
 
                     </div>
 
-                    {{-- ICON --}}
+                    {{-- Ikon --}}
                     <div class="form-group">
-                        <label>Icon (FontAwesome class)</label>
+                        <label>Ikon</label>
 
-                        <input type="text"
-                               name="icon"
-                               value="{{ old('icon', $extracurricular->icon) }}"
-                               class="form-control"
-                               placeholder="fas fa-drum">
+                        @include('backend.partials.icon-picker', ['selected' => $extracurricular->icon])
                     </div>
 
                     {{-- SHORT DESC --}}
                     <div class="form-group">
-                        <label>Deskripsi Singkat</label>
+                        <label>Ringkasan Singkat</label>
 
                         <textarea name="short_description"
                                   class="form-control"
@@ -105,28 +101,21 @@
                                   rows="6">{{ old('description', $extracurricular->description) }}</textarea>
                     </div>
 
-                    {{-- ORDER --}}
+                    {{-- Status --}}
                     <div class="form-group">
-                        <label>Urutan</label>
+                        <div class="custom-control custom-switch">
+                            <input
+                                type="checkbox"
+                                name="is_active"
+                                value="1"
+                                class="custom-control-input"
+                                id="is_active"
+                                {{ (old() ? old('is_active') : $extracurricular->is_active) ? 'checked' : '' }}>
 
-                        <input type="number"
-                               name="order"
-                               value="{{ old('order', $extracurricular->order) }}"
-                               class="form-control">
-                    </div>
-
-                    {{-- ACTIVE --}}
-                    <div class="form-group">
-                        <label>Status</label>
-
-                        <select name="is_active" class="form-control">
-                            <option value="1" {{ $extracurricular->is_active ? 'selected' : '' }}>
-                                Active
-                            </option>
-                            <option value="0" {{ !$extracurricular->is_active ? 'selected' : '' }}>
-                                Inactive
-                            </option>
-                        </select>
+                            <label class="custom-control-label" for="is_active">
+                                Tampilkan di website
+                            </label>
+                        </div>
                     </div>
 
                 </div>

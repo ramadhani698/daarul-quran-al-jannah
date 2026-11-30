@@ -26,8 +26,16 @@ class CuriculumItemRequest extends FormRequest
             'icon' => 'required|string|max:255',
             'title' => 'required|string|max:255',
             'description' => 'required|string|max:255',
-            'order' => 'required|integer',
             'is_active' => 'nullable|boolean',
+        ];
+    }
+
+    public function messages(): array
+    {
+        return [
+            'icon.required'        => 'Silakan pilih salah satu ikon.',
+            'title.required'       => 'Judul wajib diisi.',
+            'description.required' => 'Deskripsi wajib diisi.',
         ];
     }
 }

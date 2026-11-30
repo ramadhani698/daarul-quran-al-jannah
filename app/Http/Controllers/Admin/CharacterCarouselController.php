@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use App\Http\Requests\CharacterCarouselRequest;
 use App\Models\CharacterCarousel;
@@ -36,8 +37,8 @@ class CharacterCarouselController extends Controller
 
         $data['image'] = $request->file('image')
             ->store('character-carousel', 'public');
-
         $data['is_active'] = $request->boolean('is_active');
+        $data['order'] = (CharacterCarousel::max('order') ?? 0) + 1;
 
         CharacterCarousel::create($data);
 
@@ -83,7 +84,7 @@ class CharacterCarouselController extends Controller
 
         return redirect()
             ->route('admin.character-section.index')
-            ->with('success', 'Data Pendidikan Berakter Berhasil disimpan');
+            ->with('success', 'Foto slide berhasil diperbarui');
     }
 
     /**
@@ -97,6 +98,35 @@ class CharacterCarouselController extends Controller
 
         return redirect()
             ->route('admin.character-section.index')
-            ->with('success', 'Data Pendidikan Berakter Berhasil dihapus');
+            ->with('success', 'Foto slide berhasil dihapus');
+    }
+
+    public function updateOrder(Request $request)
+    {
+        $request->validate([
+            'order'   => 'required|array',
+            'order.*' => 'integer',
+        ]);
+
+        DB::transaction(function () use ($request) {
+            foreach ($request->order as $index => $id) {
+                CharacterCarousel::whereKey($id)->update(['order' => $index + 1]);
+            }
+        });
+
+        return response()->json([
+            'message' => 'Urutan foto slide berhasil disimpan',
+        ]);
+    }
+
+    public function toggleActive(CharacterCarousel $characterCarousel)
+    {
+        $characterCarousel->is_active = ! $characterCarousel->is_active;
+        $characterCarousel->save();
+
+        return response()->json([
+            'success'   => true,
+            'is_active' => (bool) $characterCarousel->is_active,
+        ]);
     }
 }

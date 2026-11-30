@@ -36,13 +36,6 @@
     @error('program_donasi_id') <div class="invalid-feedback d-block">{{ $message }}</div> @enderror
 </div>
 
-<div class="mb-3">
-    <label class="form-label">Urutan <small class="text-muted">(kosongkan = otomatis paling belakang)</small></label>
-    <input type="number" name="urutan" min="0" class="form-control @error('urutan') is-invalid @enderror"
-           value="{{ old('urutan', $carousel->urutan ?? '') }}">
-    @error('urutan') <div class="invalid-feedback">{{ $message }}</div> @enderror
-</div>
-
 <div class="form-check mb-4">
     <input type="hidden" name="is_aktif" value="0">
     <input type="checkbox" name="is_aktif" value="1" id="is_aktif" class="form-check-input"

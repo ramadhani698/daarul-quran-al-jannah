@@ -60,7 +60,7 @@
                 <div class="card-header d-flex justify-content-between align-items-center">
 
                     <h3 class="card-title mb-0">
-                        Kurikulum Section
+                        Judul & Pengantar Kurikulum
                     </h3>
 
                     @if($section)
@@ -69,7 +69,7 @@
                         class="btn btn-warning btn-sm">
 
                             <i class="fas fa-edit"></i>
-                            Edit Section
+                            Edit Judul & Pengantar
 
                         </a>
 
@@ -79,7 +79,7 @@
                         class="btn btn-primary btn-sm">
 
                             <i class="fas fa-plus"></i>
-                            Tambah Section
+                            Tambah Judul & Pengantar
 
                         </a>
 
@@ -106,7 +106,7 @@
                         <div>
 
                             <label class="font-weight-bold">
-                                Intro
+                                Pengantar
                             </label>
 
                             <p class="mb-0">
@@ -126,11 +126,11 @@
                             >
 
                             <h5 class="font-weight-bold">
-                                Kurikulum Section Belum Ada
+                                Judul & Pengantar Belum Diisi
                             </h5>
 
                             <p class="text-muted mb-0">
-                                Silakan tambahkan data section terlebih dahulu.
+                                Silakan isi judul dan pengantar terlebih dulu.
                             </p>
 
                         </div>
@@ -145,19 +145,15 @@
             <div class="card shadow-sm mt-4">
 
                 <div class="card-header d-flex justify-content-between align-items-center">
+                    <h3 class="card-title float-none mb-0">Daftar Kurikulum</h3>
 
-                    <h3 class="card-title mb-0">
-                        Kurikulum Items
-                    </h3>
-
-                    <a href="{{ route('admin.curiculum-item.create') }}"
-                    class="btn btn-primary btn-sm">
-
-                        <i class="fas fa-plus"></i>
-                        Tambah Item
-
-                    </a>
-
+                    <div class="d-flex align-items-center">
+                        <small class="text-muted mr-3 d-none d-md-inline">Geser baris untuk mengubah urutan tampil</small>
+                        <a href="{{ route('admin.curiculum-item.create') }}" class="btn btn-primary btn-sm">
+                            <i class="fas fa-plus"></i>
+                            Tambah Kurikulum
+                        </a>
+                    </div>
                 </div>
 
                 <div class="card-body p-0">
@@ -167,58 +163,38 @@
                         <table class="table table-hover table-bordered mb-0">
 
                             <thead class="thead-light">
-
                                 <tr>
-
-                                    <th width="8%" class="text-center">
-                                        Order
-                                    </th>
-
-                                    <th width="15%">
-                                        Icon
-                                    </th>
-
-                                    <th width="25%">
-                                        Judul
-                                    </th>
-
-                                    <th>
-                                        Deskripsi
-                                    </th>
-
-                                    <th width="10%" class="text-center">
-                                        Status
-                                    </th>
-
-                                    <th width="18%" class="text-center">
-                                        Action
-                                    </th>
-
+                                    <th width="5%" class="text-center"></th>
+                                    <th width="5%" class="text-center">No</th>
+                                    <th width="15%">Ikon</th>
+                                    <th width="20%">Judul</th>
+                                    <th>Deskripsi</th>
+                                    <th width="10%" class="text-center">Status</th>
+                                    <th width="18%" class="text-center">Aksi</th>
                                 </tr>
-
                             </thead>
 
-                            <tbody>
+                            <tbody id="sortableCuriculum">
 
                                 @forelse($items as $item)
 
-                                    <tr>
+                                    <tr data-id="{{ $item->id }}">
 
                                         <td class="text-center align-middle">
-                                            {{ $item->order }}
+                                            <i class="fas fa-grip-vertical text-muted"
+                                            title="Geser untuk mengubah urutan"></i>
+                                        </td>
+
+                                        <td class="text-center align-middle row-number">
+                                            {{ $loop->iteration }}
+                                        </td>
+
+                                        <td class="align-middle text-center">
+                                            <i class="{{ $item->icon }} fa-lg"></i>
                                         </td>
 
                                         <td class="align-middle">
-                                            <i class="{{ $item->icon }}"></i>
-                                            <small class="ml-2 text-muted">
-                                                {{ $item->icon }}
-                                            </small>
-                                        </td>
-
-                                        <td class="align-middle">
-                                            <strong>
-                                                {{ $item->title }}
-                                            </strong>
+                                            <strong>{{ $item->title }}</strong>
                                         </td>
 
                                         <td class="align-middle">
@@ -226,49 +202,34 @@
                                         </td>
 
                                         <td class="text-center align-middle">
-
-                                            @if($item->is_active)
-
-                                                <span class="badge badge-success">
-                                                    Aktif
-                                                </span>
-
-                                            @else
-
-                                                <span class="badge badge-secondary">
-                                                    Nonaktif
-                                                </span>
-
-                                            @endif
-
+                                            <div class="custom-control custom-switch d-inline-block">
+                                                <input type="checkbox"
+                                                    class="custom-control-input toggle-active"
+                                                    id="toggle-{{ $item->id }}"
+                                                    data-url="{{ route('admin.curiculum-item.toggle-active', $item) }}"
+                                                    {{ $item->is_active ? 'checked' : '' }}>
+                                                <label class="custom-control-label" for="toggle-{{ $item->id }}"></label>
+                                            </div>
                                         </td>
 
                                         <td class="text-center align-middle">
 
                                             <a href="{{ route('admin.curiculum-item.edit', $item->id) }}"
-                                            class="btn btn-warning btn-sm">
-
+                                            class="btn btn-outline-warning btn-sm">
                                                 <i class="fas fa-edit"></i>
-                                                Edit
-
                                             </a>
 
                                             <form action="{{ route('admin.curiculum-item.destroy', $item->id) }}"
                                                 method="POST"
                                                 class="d-inline">
-
                                                 @csrf
                                                 @method('DELETE')
 
                                                 <button type="submit"
-                                                        class="btn btn-danger btn-sm"
-                                                        onclick="return confirm('Yakin ingin menghapus item ini?')">
-
+                                                        class="btn btn-outline-danger btn-sm"
+                                                        onclick="return confirm('Yakin ingin menghapus kurikulum ini?')">
                                                     <i class="fas fa-trash"></i>
-                                                    Hapus
-
                                                 </button>
-
                                             </form>
 
                                         </td>
@@ -278,9 +239,7 @@
                                 @empty
 
                                     <tr>
-
-                                        <td colspan="6"
-                                            class="text-center py-5">
+                                        <td colspan="7" class="text-center py-5">
 
                                             <img
                                                 src="https://cdn-icons-png.flaticon.com/512/7486/7486740.png"
@@ -289,7 +248,7 @@
                                             >
 
                                             <h5 class="font-weight-bold">
-                                                Kurikulum Item Masih Kosong
+                                                Belum Ada Kurikulum
                                             </h5>
 
                                             <p class="text-muted mb-0">
@@ -297,7 +256,6 @@
                                             </p>
 
                                         </td>
-
                                     </tr>
 
                                 @endforelse
@@ -316,3 +274,91 @@
     </section>
 
 @endsection
+
+@push('styles')
+<style>
+    #sortableCuriculum tr { cursor: grab; }
+    #sortableCuriculum .btn { cursor: pointer; }
+    #sortableCuriculum .custom-control,
+    #sortableCuriculum .custom-control * { cursor: pointer; }
+    .sortable-chosen,
+    .sortable-drag { cursor: grabbing !important; }
+    .sortable-ghost { opacity: .4; background: #f4f6f9; }
+</style>
+@endpush
+
+@push('scripts')
+<script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.0/Sortable.min.js"></script>
+<script>
+const tbody = document.getElementById('sortableCuriculum');
+
+if (tbody && tbody.querySelector('tr[data-id]')) {
+
+    // Drag and drop urutan
+    Sortable.create(tbody, {
+        animation: 150,
+        ghostClass: 'sortable-ghost',
+        filter: '.btn, form, .custom-control',
+        preventOnFilter: false,
+        onEnd: function () {
+            const rows = [...tbody.querySelectorAll('tr[data-id]')];
+            const ids = rows.map(tr => tr.dataset.id);
+
+            rows.forEach((tr, i) => {
+                tr.querySelector('.row-number').textContent = i + 1;
+            });
+
+            fetch('{{ route('admin.curiculum-item.update-order') }}', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRF-TOKEN': '{{ csrf_token() }}',
+                    'Accept': 'application/json',
+                },
+                body: JSON.stringify({ order: ids }),
+            })
+            .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+            .then(d => showToast(d.message, 'success'))
+            .catch(err => {
+                console.error('Urutan gagal:', err);
+                showToast('Gagal menyimpan urutan. Coba muat ulang halaman.', 'danger');
+            });
+        },
+    });
+
+    // Saklar aktif/nonaktif
+    document.querySelectorAll('.toggle-active').forEach(function (toggle) {
+        toggle.addEventListener('change', function () {
+            const checkbox = this;
+
+            fetch(checkbox.dataset.url, {
+                method: 'POST',
+                headers: {
+                    'X-CSRF-TOKEN': '{{ csrf_token() }}',
+                    'Accept': 'application/json',
+                },
+            })
+            .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+            .then(d => {
+                if (!d.success) throw new Error('Response tanpa success');
+                showToast(d.is_active ? 'Item diaktifkan' : 'Item dinonaktifkan', 'success');
+            })
+            .catch(err => {
+                console.error('Toggle gagal:', err);
+                checkbox.checked = !checkbox.checked;
+                showToast('Gagal mengubah status', 'danger');
+            });
+        });
+    });
+}
+
+function showToast(message, type) {
+    const toast = document.createElement('div');
+    toast.className = 'alert alert-' + type + ' shadow-sm';
+    toast.style.cssText = 'position:fixed;bottom:16px;right:16px;z-index:9999;padding:.5rem 1rem;';
+    toast.textContent = message;
+    document.body.appendChild(toast);
+    setTimeout(() => toast.remove(), 2500);
+}
+</script>
+@endpush

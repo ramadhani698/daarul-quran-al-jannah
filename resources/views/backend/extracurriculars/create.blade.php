@@ -92,31 +92,21 @@
                         @enderror
                     </div>
 
-                    {{-- Icon --}}
+                    {{-- Ikon --}}
                     <div class="form-group">
-                        <label>Icon (FontAwesome)</label>
+                        <label>Ikon</label>
 
-                        <input type="text"
-                               name="icon"
-                               value="{{ old('icon') }}"
-                               class="form-control @error('icon') is-invalid @enderror"
-                               placeholder="fas fa-drum">
-
-                        @error('icon')
-                            <div class="invalid-feedback">
-                                {{ $message }}
-                            </div>
-                        @enderror
+                        @include('backend.partials.icon-picker')
                     </div>
 
                     {{-- Deskripsi Singkat --}}
                     <div class="form-group">
-                        <label>Deskripsi Singkat</label>
+                        <label>Ringkasan Singkat</label>
 
                         <textarea name="short_description"
                                 rows="3"
                                 class="form-control @error('short_description') is-invalid @enderror"
-                                placeholder="Deskripsi singkat untuk card">{{ old('short_description') }}</textarea>
+                                placeholder="Ringkasan singkat yang tampil di kartu ekskul">{{ old('short_description') }}</textarea>
 
                         @error('short_description')
                             <div class="invalid-feedback">{{ $message }}</div>
@@ -131,7 +121,7 @@
                                 id="description"
                                 rows="6"
                                 class="form-control @error('description') is-invalid @enderror"
-                                placeholder="Deskripsi detail untuk modal">{{ old('description') }}</textarea>
+                                placeholder="Penjelasan lengkap yang tampil saat kartu diklik">{{ old('description') }}</textarea>
 
                         @error('description')
                             <div class="invalid-feedback">{{ $message }}</div>
@@ -140,47 +130,20 @@
 
                     <div class="row">
 
-                        {{-- Order --}}
-                        <div class="col-md-6">
-                            <div class="form-group">
-                                <label>Urutan</label>
-
-                                <input type="number"
-                                       name="order"
-                                       value="{{ old('order', 0) }}"
-                                       class="form-control @error('order') is-invalid @enderror">
-
-                                @error('order')
-                                    <div class="invalid-feedback">
-                                        {{ $message }}
-                                    </div>
-                                @enderror
-                            </div>
-                        </div>
-
                         {{-- Status --}}
-                        <div class="col-md-6">
-                            <div class="form-group">
-                                <label>Status</label>
+                        <div class="form-group">
+                            <div class="custom-control custom-switch">
+                                <input
+                                    type="checkbox"
+                                    name="is_active"
+                                    value="1"
+                                    class="custom-control-input"
+                                    id="is_active"
+                                    {{ (old() ? old('is_active') : true) ? 'checked' : '' }}>
 
-                                <select name="is_active"
-                                        class="form-control @error('is_active') is-invalid @enderror">
-
-                                    <option value="1" {{ old('is_active', 1) == 1 ? 'selected' : '' }}>
-                                        Aktif
-                                    </option>
-
-                                    <option value="0" {{ old('is_active') == 0 ? 'selected' : '' }}>
-                                        Nonaktif
-                                    </option>
-
-                                </select>
-
-                                @error('is_active')
-                                    <div class="invalid-feedback">
-                                        {{ $message }}
-                                    </div>
-                                @enderror
+                                <label class="custom-control-label" for="is_active">
+                                    Tampilkan di website
+                                </label>
                             </div>
                         </div>
 
@@ -189,7 +152,7 @@
                     {{-- INFO GALLERY --}}
                     <div class="alert alert-info mb-0">
                         <i class="fas fa-info-circle"></i>
-                        Foto galeri dapat diupload setelah data ekstrakurikuler disimpan.
+                        Foto galeri bisa ditambahkan setelah ekskul ini disimpan.
                     </div>
 
                 </div>

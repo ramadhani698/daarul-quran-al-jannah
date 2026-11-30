@@ -54,7 +54,7 @@
                             class="nav-link {{ request()->routeIs('admin.carousel.*') ? 'active' : '' }}">
 
                                 <i class="far fa-circle nav-icon"></i>
-                                <p>Carousel</p>
+                                <p>Banner Beranda</p>
 
                             </a>
 
@@ -324,7 +324,7 @@
                             class="nav-link {{ request()->routeIs('admin.carousel-donasi.*') ? 'active' : '' }}">
 
                                 <i class="far fa-circle nav-icon"></i>
-                                <p>Carousel Donasi</p>
+                                <p>Banner Donasi</p>
                             </a>
                         </li>
 
@@ -333,7 +333,7 @@
                             class="nav-link {{ request()->routeIs('admin.kategori-donasi.*') ? 'active' : '' }}">
 
                                 <i class="far fa-circle nav-icon"></i>
-                                <p>Kategori Donasi</p>
+                                <p>Jenis Donasi</p>
                             </a>
                         </li>
 
@@ -351,7 +351,7 @@
                             class="nav-link {{ request()->routeIs('admin.donasi.program') ? 'active' : '' }}">
 
                                 <i class="far fa-circle nav-icon"></i>
-                                <p>Donasi Program</p>
+                                <p>Donasi Per Program</p>
                             </a>
                         </li>
 
@@ -360,7 +360,7 @@
                             class="nav-link {{ request()->routeIs('admin.donasi.non-program') ? 'active' : '' }}">
 
                                 <i class="far fa-circle nav-icon"></i>
-                                <p>Donasi Umum</p>
+                                <p>Donasi Bebas</p>
                             </a>
                         </li>
 

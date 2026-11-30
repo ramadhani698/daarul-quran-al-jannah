@@ -26,7 +26,6 @@ class StatRequest extends FormRequest
             'icon' => 'required|string',
             'number' => 'required|string',
             'label' => 'required|string',
-            'order' => 'nullable|integer',
             'is_active' => 'boolean',
         ];
     }

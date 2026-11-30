@@ -159,7 +159,7 @@
                                 <td class="text-center">
                                     <div class="d-flex gap-1 justify-content-center">
                                         <a href="{{ route('admin.berita.edit', $berita) }}"
-                                           class="btn btn-sm btn-warning" title="Edit">
+                                           class="btn btn-sm btn-outline-warning" title="Edit">
                                             <i class="fas fa-edit"></i>
                                         </a>
                                         <form action="{{ route('admin.berita.destroy', $berita) }}"
@@ -167,7 +167,7 @@
                                               onsubmit="return confirm('Hapus berita ini?')">
                                             @csrf
                                             @method('DELETE')
-                                            <button type="submit" class="btn btn-sm btn-danger" title="Hapus">
+                                            <button type="submit" class="btn btn-sm btn-outline-danger" title="Hapus">
                                                 <i class="fas fa-trash"></i>
                                             </button>
                                         </form>

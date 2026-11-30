@@ -30,7 +30,6 @@ class ProdukRequest extends FormRequest
             'deskripsi' => ['required', 'string'],
             'harga'     => ['required', 'integer', 'min:0'],
             'badge'     => ['nullable', 'string', 'max:50'],
-            'urutan'    => ['nullable', 'integer', 'min:0'],
             'is_active' => ['nullable', 'boolean'],
             'gambar'    => [
                 $isUpdate ? 'nullable' : 'required',

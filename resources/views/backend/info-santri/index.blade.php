@@ -68,7 +68,7 @@
                                     <td>{{ $item->tahun }}</td>
                                     <td>
                                         <a href="{{ route('admin.info-santri.edit', $item) }}"
-                                           class="btn btn-sm btn-warning">
+                                           class="btn btn-sm btn-outline-warning">
                                             <i class="fas fa-edit"></i>
                                         </a>
                                         <form action="{{ route('admin.info-santri.destroy', $item) }}"
@@ -76,7 +76,7 @@
                                               onsubmit="return confirm('Hapus prestasi ini?')">
                                             @csrf
                                             @method('DELETE')
-                                            <button class="btn btn-sm btn-danger">
+                                            <button class="btn btn-sm btn-outline-danger">
                                                 <i class="fas fa-trash"></i>
                                             </button>
                                         </form>

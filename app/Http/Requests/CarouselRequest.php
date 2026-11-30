@@ -29,7 +29,6 @@ class CarouselRequest extends FormRequest
                 ? 'nullable|image|mimes:jpeg,jpg,png,webp|max:2048'
                 : 'required|image|mimes:jpeg,jpg,png,webp|max:2048',
 
-            'order' => 'required|integer',
             'is_active' => 'nullable|boolean',
         ];
     }

@@ -28,7 +28,6 @@ class CharacterCarouselRequest extends FormRequest
                 : 'nullable|image|mimes:jpeg,jpg,png,webp|max:10240',
 
             'title' => 'required|string|max:255',
-            'order' => 'required|integer|min:0',
             'is_active' => 'nullable|boolean',
         ];
     }

@@ -112,31 +112,6 @@
 
                         </div>
 
-                        {{-- Urutan --}}
-                        <div class="form-group">
-
-                            <label>
-                                Urutan
-                                <span class="text-danger">*</span>
-                            </label>
-
-                            <input
-                                type="number"
-                                name="order"
-                                class="form-control @error('order') is-invalid @enderror"
-                                value="{{ old('order', 0) }}"
-                                min="0">
-
-                            @error('order')
-
-                                <div class="invalid-feedback">
-                                    {{ $message }}
-                                </div>
-
-                            @enderror
-
-                        </div>
-
                         {{-- Status --}}
                         <div class="form-group">
 
@@ -144,18 +119,15 @@
 
                                 <input
                                     type="checkbox"
-                                    name="is_active"
-                                    value="1"
                                     class="custom-control-input"
                                     id="is_active"
-                                    {{ old('is_active', true) ? 'checked' : '' }}>
+                                    name="is_active"
+                                    value="1"
+                                    {{ (old() ? old('is_active') : true) ? 'checked' : '' }}
+                                >
 
-                                <label
-                                    class="custom-control-label"
-                                    for="is_active">
-
-                                    Aktif
-
+                                <label class="custom-control-label" for="is_active">
+                                    Tampilkan di website
                                 </label>
 
                             </div>

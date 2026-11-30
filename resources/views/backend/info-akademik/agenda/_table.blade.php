@@ -50,7 +50,7 @@
                         </td>
                         <td class="text-center">
                             <a href="{{ route('admin.info-akademik.agenda.edit', $item) }}"
-                               class="btn btn-warning btn-xs">
+                               class="btn btn-outline-warning btn-xs">
                                 <i class="fas fa-edit"></i>
                             </a>
                             <form action="{{ route('admin.info-akademik.agenda.destroy', $item) }}"
@@ -59,7 +59,7 @@
                                   onsubmit="return confirm('Hapus agenda ini?')">
                                 @csrf
                                 @method('DELETE')
-                                <button type="submit" class="btn btn-danger btn-xs">
+                                <button type="submit" class="btn btn-outline-danger btn-xs">
                                     <i class="fas fa-trash"></i>
                                 </button>
                             </form>

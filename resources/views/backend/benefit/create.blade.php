@@ -90,25 +90,6 @@
 
                     </div>
 
-                    {{-- Urutan --}}
-                    <div class="form-group">
-
-                        <label>Urutan Benefit</label>
-
-                        <input type="number"
-                               name="order"
-                               value="{{ old('order', 1) }}"
-                               class="form-control @error('order') is-invalid @enderror"
-                               placeholder="Masukkan urutan benefit">
-
-                        @error('order')
-                            <div class="invalid-feedback">
-                                {{ $message }}
-                            </div>
-                        @enderror
-
-                    </div>
-
                 </div>
 
                 <div class="card-footer text-right">

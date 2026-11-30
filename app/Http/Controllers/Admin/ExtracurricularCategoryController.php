@@ -4,6 +4,8 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Support\Str;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use App\Http\Requests\ExtracurricularCategoryRequest;
 use App\Models\ExtracurricularCategory;
 
@@ -26,6 +28,7 @@ class ExtracurricularCategoryController extends Controller
         $data = $request->validated();
 
         $data['slug'] = Str::slug($data['name']);
+        $data['order'] = (ExtracurricularCategory::max('order') ?? 0) + 1;
 
         ExtracurricularCategory::create($data);
 
@@ -59,5 +62,23 @@ class ExtracurricularCategoryController extends Controller
         return redirect()
             ->route('admin.extracurricular-categories.index')
             ->with('success', 'Kategori berhasil dihapus.');
+    }
+
+    public function updateOrder(Request $request)
+    {
+        $request->validate([
+            'order'   => 'required|array',
+            'order.*' => 'integer',
+        ]);
+
+        DB::transaction(function () use ($request) {
+            foreach ($request->order as $index => $id) {
+                ExtracurricularCategory::whereKey($id)->update(['order' => $index + 1]);
+            }
+        });
+
+        return response()->json([
+            'message' => 'Urutan kategori berhasil disimpan',
+        ]);
     }
 }

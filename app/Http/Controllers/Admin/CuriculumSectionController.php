@@ -17,7 +17,7 @@ class CuriculumSectionController extends Controller
     public function index()
     {
         $section = CuriculumSection::first();
-        $items = CuriculumItem::all();
+        $items = CuriculumItem::orderBy('order')->get();
         return view('backend.curiculum.index', compact('section', 'items'));
     }
 
@@ -38,7 +38,7 @@ class CuriculumSectionController extends Controller
 
         return redirect()
             ->route('admin.curiculum-section.index')
-            ->with('success', 'Section Berhasil Ditambahkan');
+            ->with('success', 'Judul dan pengantar berhasil disimpan');
     }
 
     /**
@@ -59,7 +59,7 @@ class CuriculumSectionController extends Controller
         if (!$section) {
             return redirect()
                 ->route('admin.curiculum-section.index')
-                ->with('error', 'Section belum dibuat');
+                ->with('error', 'Judul dan pengantar belum diisi');
         }
 
         return view('backend.curiculum.edit', compact('section'));
@@ -82,7 +82,7 @@ class CuriculumSectionController extends Controller
 
         return redirect()
             ->route('admin.curiculum-section.index')
-            ->with('success', 'Section berhasil diupdate');
+            ->with('success', 'Judul dan pengantar berhasil diperbarui');
 
     }
 

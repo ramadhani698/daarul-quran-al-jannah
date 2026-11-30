@@ -124,22 +124,6 @@
     @enderror
 </div>
 
-{{-- Urutan --}}
-<div class="form-group">
-    <label>Urutan</label>
-    <input
-        type="number"
-        name="urutan"
-        class="form-control @error('urutan') is-invalid @enderror"
-        value="{{ old('urutan', $produk->urutan ?? 0) }}"
-        min="0"
-        style="width: 120px;"
-    >
-    @error('urutan')
-        <div class="invalid-feedback">{{ $message }}</div>
-    @enderror
-</div>
-
 {{-- Status --}}
 <div class="form-group">
     <div class="custom-control custom-switch">

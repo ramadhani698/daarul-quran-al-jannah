@@ -4,6 +4,8 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
 use App\Http\Requests\JadwalHarianRequest;
 use App\Models\JadwalHarian;
 
@@ -85,9 +87,19 @@ class JadwalHarianController extends Controller
 
     public function updateOrder(Request $request)
     {
-        foreach ($request->order as $index => $id) {
-            JadwalHarian::where('id', $id)->update(['urutan' => $index + 1]);
-        }
-        return response()->json(['success' => true]);
+        $request->validate([
+            'order'   => 'required|array',
+            'order.*' => ['integer', 'distinct', Rule::exists((new JadwalHarian)->getTable(), 'id')],
+        ]);
+
+        DB::transaction(function () use ($request) {
+            foreach ($request->order as $index => $id) {
+                JadwalHarian::whereKey($id)->update(['urutan' => $index + 1]);
+            }
+        });
+
+        return response()->json([
+            'message' => 'Urutan jadwal berhasil disimpan',
+        ]);
     }
 }

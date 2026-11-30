@@ -32,7 +32,7 @@
                         </div>
                         <div class="d-flex flex-column" style="gap: 4px;">
                             <a href="{{ route('admin.info-akademik.evaluasi.edit', $item) }}"
-                               class="btn btn-warning btn-xs">
+                               class="btn btn-outline-warning btn-xs">
                                 <i class="fas fa-edit"></i>
                             </a>
                             <form action="{{ route('admin.info-akademik.evaluasi.destroy', $item) }}"
@@ -40,7 +40,7 @@
                                   onsubmit="return confirm('Hapus evaluasi ini?')">
                                 @csrf
                                 @method('DELETE')
-                                <button type="submit" class="btn btn-danger btn-xs">
+                                <button type="submit" class="btn btn-outline-danger btn-xs">
                                     <i class="fas fa-trash"></i>
                                 </button>
                             </form>
@@ -80,7 +80,7 @@
                         </div>
                         <div class="d-flex flex-column" style="gap: 4px;">
                             <a href="{{ route('admin.info-akademik.evaluasi.edit', $item) }}"
-                               class="btn btn-warning btn-xs">
+                               class="btn btn-outline-warning btn-xs">
                                 <i class="fas fa-edit"></i>
                             </a>
                             <form action="{{ route('admin.info-akademik.evaluasi.destroy', $item) }}"
@@ -88,7 +88,7 @@
                                   onsubmit="return confirm('Hapus evaluasi ini?')">
                                 @csrf
                                 @method('DELETE')
-                                <button type="submit" class="btn btn-danger btn-xs">
+                                <button type="submit" class="btn btn-outline-danger btn-xs">
                                     <i class="fas fa-trash"></i>
                                 </button>
                             </form>

@@ -17,7 +17,7 @@ class CharacterSectionController extends Controller
     public function index()
     {
         $section = CharacterSection::first();
-        $carousels = CharacterCarousel::all();
+        $carousels = CharacterCarousel::orderBy('order')->get();
 
         return view('backend.character.index', compact('section', 'carousels'));
     }

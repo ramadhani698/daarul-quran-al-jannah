@@ -120,31 +120,6 @@
 
                     </div>
 
-                    {{-- Order --}}
-                    <div class="form-group">
-
-                        <label>
-                            Urutan
-                            <span class="text-danger">*</span>
-                        </label>
-
-                        <input
-                            type="number"
-                            name="order"
-                            class="form-control @error('order') is-invalid @enderror"
-                            value="{{ old('order', $characterCarousel->order) }}"
-                            min="0">
-
-                        @error('order')
-
-                            <div class="invalid-feedback">
-                                {{ $message }}
-                            </div>
-
-                        @enderror
-
-                    </div>
-
                     {{-- Status --}}
                     <div class="form-group">
 
@@ -156,14 +131,10 @@
                                 value="1"
                                 class="custom-control-input"
                                 id="is_active"
-                                {{ old('is_active', $characterCarousel->is_active) ? 'checked' : '' }}>
+                                {{ (old() ? old('is_active') : $characterCarousel->is_active) ? 'checked' : '' }}>
 
-                            <label
-                                class="custom-control-label"
-                                for="is_active">
-
-                                Aktif
-
+                            <label class="custom-control-label" for="is_active">
+                                Tampilkan di website
                             </label>
 
                         </div>

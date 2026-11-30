@@ -51,30 +51,13 @@
 
                     <div class="card-body">
 
-                        {{-- Icon --}}
+                        {{-- Ikon --}}
                         <div class="form-group">
-
                             <label>
-                                Icon <span class="text-danger">*</span>
+                                Ikon <span class="text-danger">*</span>
                             </label>
 
-                            <input
-                                type="text"
-                                name="icon"
-                                class="form-control @error('icon') is-invalid @enderror"
-                                value="{{ old('icon', $item->icon) }}"
-                                placeholder="Contoh: fas fa-quran">
-
-                            <small class="text-muted">
-                                Gunakan class icon Font Awesome.
-                            </small>
-
-                            @error('icon')
-                                <div class="invalid-feedback">
-                                    {{ $message }}
-                                </div>
-                            @enderror
-
+                            @include('backend.partials.icon-picker', ['selected' => $item->icon])
                         </div>
 
                         {{-- Title --}}
@@ -120,32 +103,10 @@
 
                         </div>
 
-                        {{-- Order --}}
-                        <div class="form-group">
-
-                            <label>
-                                Urutan <span class="text-danger">*</span>
-                            </label>
-
-                            <input
-                                type="number"
-                                name="order"
-                                class="form-control @error('order') is-invalid @enderror"
-                                value="{{ old('order', $item->order) }}"
-                                min="1">
-
-                            @error('order')
-                                <div class="invalid-feedback">
-                                    {{ $message }}
-                                </div>
-                            @enderror
-
-                        </div>
-
                         {{-- Status --}}
                         <div class="form-group">
 
-                            <div class="custom-control custom-checkbox">
+                            <div class="custom-control custom-switch">
 
                                 <input
                                     type="checkbox"
@@ -153,13 +114,10 @@
                                     value="1"
                                     class="custom-control-input"
                                     id="is_active"
-                                    {{ old('is_active', $item->is_active) ? 'checked' : '' }}>
+                                    {{ (old() ? old('is_active') : $item->is_active) ? 'checked' : '' }}>
 
-                                <label class="custom-control-label"
-                                    for="is_active">
-
-                                    Aktifkan item ini
-
+                                <label class="custom-control-label" for="is_active">
+                                    Tampilkan di website
                                 </label>
 
                             </div>

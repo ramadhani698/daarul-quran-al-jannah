@@ -153,36 +153,45 @@ Route::middleware('auth')
     ->group(function () {
 
         // crud carousel
+        Route::post('carousel/update-order', [AdminCarouselController::class, 'updateOrder'])
+            ->name('carousel.update-order');
+        Route::post('carousel/{carousel}/toggle-active', [AdminCarouselController::class, 'toggleActive'])
+            ->name('carousel.toggle-active');
         Route::resource('carousel', AdminCarouselController::class);
 
         // crud benefit
+        Route::post('benefit/update-order', [AdminBenefitController::class, 'updateOrder'])
+            ->name('benefit.update-order');
         Route::resource('benefit', AdminBenefitController::class);
 
         // crud benefit image
-        Route::get(
-            'benefit-images',
-            [BenefitImageController::class, 'index']
-        )->name('benefit-image.index');
+        Route::get('benefit-images/manage',[BenefitImageController::class, 'manage'])
+            ->name('benefit-image.manage');
 
-        Route::get(
-            'benefit-images/manage',
-            [BenefitImageController::class, 'manage']
-        )->name('benefit-image.manage');
-
-        Route::post(
-            'benefit-images/manage',
-            [BenefitImageController::class, 'storeOrUpdate']
-        )->name('benefit-image.store-or-update');
+        Route::post('benefit-images/manage',[BenefitImageController::class, 'storeOrUpdate'])
+            ->name('benefit-image.store-or-update');
 
         // crud curiculum section
         Route::resource('curiculum-section', CuriculumSectionController::class)
             ->except(['show', 'destroy']);
-
+        
+        Route::post('curiculum-item/update-order', [CuriculumItemController::class, 'updateOrder'])
+            ->name('curiculum-item.update-order');
+        Route::post('curiculum-item/{curiculumItem}/toggle-active', [CuriculumItemController::class, 'toggleActive'])
+            ->name('curiculum-item.toggle-active');
         Route::resource('curiculum-item', CuriculumItemController::class)->except(['index', 'show']);
 
         // crud ekskul
+        Route::post('extracurricular-categories/update-order', [ExtracurricularCategoryController::class, 'updateOrder'])
+            ->name('extracurricular-categories.update-order');
+
         Route::resource('extracurricular-categories', ExtracurricularCategoryController::class)
             ->parameters(['extracurricular-categories' => 'category']);
+
+        Route::post('extracurriculars/update-order', [ExtracurricularController::class, 'updateOrder'])
+            ->name('extracurriculars.update-order');
+        Route::post('extracurriculars/{extracurricular}/toggle-active', [ExtracurricularController::class, 'toggleActive'])
+            ->name('extracurriculars.toggle-active');
 
         Route::resource('extracurriculars', ExtracurricularController::class);
 
@@ -197,11 +206,17 @@ Route::middleware('auth')
             ->except(['show', 'destroy']);
 
         // crud character carousel
+        Route::post('character-carousel/update-order', [CharacterCarouselController::class, 'updateOrder'])
+            ->name('character-carousel.update-order');
+        Route::post('character-carousel/{characterCarousel}/toggle-active', [CharacterCarouselController::class, 'toggleActive'])
+            ->name('character-carousel.toggle-active');
         Route::resource('character-carousel', CharacterCarouselController::class);
 
         // crud stat
-        Route::post('stats/update-order', [StatController::class, 'updateOrder'])->name('stats.update-order');
-        
+        Route::post('stats/update-order', [StatController::class, 'updateOrder'])
+            ->name('stats.update-order');
+        Route::post('stats/{stat}/toggle-active', [StatController::class, 'toggleActive'])
+            ->name('stats.toggle-active');
         Route::resource('stats', StatController::class);
 
         // crud berita
@@ -252,8 +267,8 @@ Route::middleware('auth')
                     ->only(['create', 'store', 'edit', 'update', 'destroy']);
 
                 // Jadwal Harian
-                Route::post('jadwal-harian/order', [JadwalHarianController::class, 'updateOrder'])
-                    ->name('jadwal-harian.order');
+                Route::post('jadwal-harian/update-order', [JadwalHarianController::class, 'updateOrder'])
+                    ->name('jadwal-harian.update-order');
 
                 Route::resource('jadwal-harian', JadwalHarianController::class)
                     ->only(['index', 'create', 'store', 'edit', 'update', 'destroy']);
@@ -272,16 +287,16 @@ Route::middleware('auth')
         Route::resource('info-santri', InfoSantriController::class)
             ->except(['show'])
             ->names('info-santri');
-
-        Route::post('info-santri/reorder', [InfoSantriController::class, 'reorder'])
-            ->name('info-santri.reorder');
         
         // crud alumni
+        Route::post('alumni/update-order', [AlumniController::class, 'updateOrder'])
+            ->name('alumni.update-order');
+            
         Route::post('alumni/{alumni}/toggle-active', [AlumniController::class, 'toggleActive'])
             ->name('alumni.toggle-active');
 
-        Route::post('alumni/reorder', [AlumniController::class, 'reorder'])
-            ->name('alumni.reorder');
+        Route::post('alumni/{alumni}/toggle-active', [AlumniController::class, 'toggleActive'])
+            ->name('alumni.toggle-active');
 
         Route::resource('alumni', AlumniController::class)
             ->names('alumni')
@@ -308,9 +323,9 @@ Route::middleware('auth')
         // ============================================================
         // Route custom WAJIB di atas Route::resource, biar ga ketabrak
         // pattern {kategori_donasi} dari resource controller (show/edit).
-        Route::patch('kategori-donasi/urutan', [KategoriDonasiController::class, 'updateUrutan'])
-            ->name('kategori-donasi.urutan');
-        Route::patch('kategori-donasi/{kategori_donasi}/toggle-active', [KategoriDonasiController::class, 'toggleActive'])
+        Route::post('kategori-donasi/update-order', [KategoriDonasiController::class, 'updateOrder'])
+            ->name('kategori-donasi.update-order');
+        Route::post('kategori-donasi/{kategori_donasi}/toggle-active', [KategoriDonasiController::class, 'toggleActive'])
             ->name('kategori-donasi.toggle-active');
         Route::resource('kategori-donasi', KategoriDonasiController::class);
 
@@ -347,12 +362,13 @@ Route::middleware('auth')
             ->name('donasi.update');
 
         // CAROUSEL DONASI
+        Route::post('carousel-donasi/update-order', [CarouselDonasiController::class, 'updateOrder'])
+            ->name('carousel-donasi.update-order');
+        Route::post('carousel-donasi/{carousel_donasi}/toggle-active', [CarouselDonasiController::class, 'toggleActive'])
+            ->name('carousel-donasi.toggle-active');
         Route::resource('carousel-donasi', CarouselDonasiController::class)
             ->except('show')
             ->parameters(['carousel-donasi' => 'carousel_donasi']);
-
-        Route::patch('carousel-donasi/{carousel_donasi}/toggle', [CarouselDonasiController::class, 'toggle'])
-            ->name('carousel-donasi.toggle');
 
 });
 

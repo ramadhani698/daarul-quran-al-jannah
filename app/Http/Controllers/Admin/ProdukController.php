@@ -6,6 +6,8 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\ProdukRequest;
 use App\Models\Produk;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 
 class ProdukController extends Controller
@@ -15,7 +17,7 @@ class ProdukController extends Controller
      */
     public function index()
     {
-        $produks = Produk::order()->paginate(10);
+        $produks = Produk::orderBy('urutan')->orderBy('id')->get();
 
         return view('backend.produk.index', compact('produks'));
     }
@@ -34,8 +36,10 @@ class ProdukController extends Controller
     public function store(ProdukRequest $request)
     {
         $data = $request->validated();
-        
-        if($request->hasFile('gambar')) {
+
+        $data['urutan'] = (Produk::max('urutan') ?? 0) + 1;
+
+        if ($request->hasFile('gambar')) {
             $data['gambar'] = $request->file('gambar')->store('produk', 'public');
         }
 
@@ -108,24 +112,34 @@ class ProdukController extends Controller
     public function updateOrder(Request $request)
     {
         $request->validate([
-            'orders'   => ['required', 'array'],
-            'orders.*' => ['integer', 'exists:produks,id'],
+            'order'   => ['required', 'array', 'min:1'],
+            'order.*' => ['integer', 'distinct', 'exists:produks,id'],
         ]);
 
-        foreach ($request->orders as $urutan => $id) {
-            Produk::where('id', $id)->update(['urutan' => $urutan + 1]);
+        // Pengaman: harus mencakup semua produk, kalau nggak urutannya bisa tabrakan
+        if (count($request->order) !== Produk::count()) {
+            return response()->json(['message' => 'Urutan tidak valid. Muat ulang halaman.'], 422);
         }
 
-        return response()->json(['success' => true]);
+        DB::transaction(function () use ($request) {
+            foreach ($request->order as $index => $id) {
+                Produk::whereKey($id)->update(['urutan' => $index + 1]);
+            }
+        });
+
+        return response()->json([
+            'message' => 'Urutan produk berhasil disimpan',
+        ]);
     }
 
     public function toggleActive(Produk $produk)
     {
-        $produk->update(['is_active' => !$produk->is_active]);
+        $produk->is_active = ! $produk->is_active;
+        $produk->save();
 
         return response()->json([
             'success'   => true,
-            'is_active' => $produk->is_active,
+            'is_active' => (bool) $produk->is_active,
         ]);
     }
 }

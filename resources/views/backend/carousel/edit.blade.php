@@ -1,6 +1,6 @@
 @extends('backend.layouts')
 
-@section('title', 'Edit Carousel')
+@section('title', 'Edit Banner')
 
 @section('content')
 
@@ -10,7 +10,7 @@
             <div class="row mb-2">
 
                 <div class="col-sm-6">
-                    <h1>Edit Carousel</h1>
+                    <h1>Edit Banner</h1>
                 </div>
 
                 <div class="col-sm-6 text-right">
@@ -32,7 +32,7 @@
 
             <div class="card-header">
                 <h3 class="card-title">
-                    Form Edit Carousel
+                    Form Edit Banner
                 </h3>
             </div>
 
@@ -72,12 +72,6 @@
                     {{-- Preview Baru --}}
                     <div class="form-group">
                         <img id="previewImage" src="{{ asset('storage/' . $carousel->image) }}" class="img-fluid rounded shadow-sm" style="max-height: 300px; object-fit: cover;">
-                    </div>
-
-                    {{-- Order --}}
-                    <div class="form-group">
-                        <label>Urutan Carousel</label>
-                        <input type="number" name="order" value="{{ old('order', $carousel->order) }}" class="form-control">
                     </div>
 
                     {{-- Status --}}

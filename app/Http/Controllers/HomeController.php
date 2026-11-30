@@ -23,7 +23,7 @@ class HomeController extends Controller
     public function index()
     {
         $carousels = Carousel::where('is_active', true)
-            ->orderBy('order', 'asc')
+            ->orderBy('order')
             ->get();
 
         $benefits = Benefit::orderBy('order')->get();

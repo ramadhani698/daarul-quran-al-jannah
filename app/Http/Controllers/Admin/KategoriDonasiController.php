@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\KategoriDonasiRequest;
 use App\Models\KategoriDonasi;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 
 class KategoriDonasiController extends Controller
@@ -14,6 +15,7 @@ class KategoriDonasiController extends Controller
     {
         $kategoris = KategoriDonasi::withCount('programs')
             ->orderBy('urutan')
+            ->orderBy('id')
             ->get();
 
         return view('backend.kategori-donasi.index', compact('kategoris'));
@@ -28,12 +30,10 @@ class KategoriDonasiController extends Controller
     {
         $data = $request->validated();
 
+        $data['urutan'] = (KategoriDonasi::max('urutan') ?? 0) + 1;
+
         if ($request->hasFile('icon')) {
             $data['icon'] = $request->file('icon')->store('kategori-donasi', 'public');
-        }
-
-        if (empty($data['urutan'])) {
-            $data['urutan'] = KategoriDonasi::max('urutan') + 1;
         }
 
         KategoriDonasi::create($data);
@@ -94,27 +94,37 @@ class KategoriDonasiController extends Controller
             ->with('success', 'Kategori donasi berhasil dihapus.');
     }
 
-    public function toggleActive(KategoriDonasi $kategori_donasi)
+    public function updateOrder(Request $request)
     {
-        $kategori_donasi->update(['is_active' => ! $kategori_donasi->is_active]);
+        $request->validate([
+            'order'   => ['required', 'array', 'min:1'],
+            'order.*' => ['integer', 'distinct', 'exists:kategori_donasis,id'],
+        ]);
+
+        // Pengaman: harus mencakup semua kategori, kalau nggak urutannya bisa tabrakan
+        if (count($request->order) !== KategoriDonasi::count()) {
+            return response()->json(['message' => 'Urutan tidak valid. Muat ulang halaman.'], 422);
+        }
+
+        DB::transaction(function () use ($request) {
+            foreach ($request->order as $index => $id) {
+                KategoriDonasi::whereKey($id)->update(['urutan' => $index + 1]);
+            }
+        });
 
         return response()->json([
-            'success' => true,
-            'is_active' => $kategori_donasi->is_active,
+            'message' => 'Urutan kategori berhasil disimpan',
         ]);
     }
 
-    public function updateUrutan(Request $request)
+    public function toggleActive(KategoriDonasi $kategori_donasi)
     {
-        $request->validate([
-            'urutan' => 'required|array',
-            'urutan.*' => 'exists:kategori_donasis,id',
+        $kategori_donasi->is_active = ! $kategori_donasi->is_active;
+        $kategori_donasi->save();
+
+        return response()->json([
+            'success'   => true,
+            'is_active' => (bool) $kategori_donasi->is_active,
         ]);
-
-        foreach ($request->urutan as $index => $id) {
-            KategoriDonasi::where('id', $id)->update(['urutan' => $index]);
-        }
-
-        return response()->json(['success' => true]);
     }
 }

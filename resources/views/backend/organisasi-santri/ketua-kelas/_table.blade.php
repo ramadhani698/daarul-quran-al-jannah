@@ -32,7 +32,7 @@
                 </td>
                 <td>
                     <a href="{{ route('admin.organisasi-santri.ketua-kelas.edit', $item) }}"
-                       class="btn btn-sm btn-outline-primary">
+                       class="btn btn-sm btn-outline-warning">
                         <i class="fas fa-edit"></i>
                     </a>
                     <form action="{{ route('admin.organisasi-santri.ketua-kelas.destroy', $item) }}"

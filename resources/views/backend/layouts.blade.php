@@ -12,6 +12,7 @@
     <!-- Admin LTE -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/admin-lte@3.2/dist/css/adminlte.min.css">
 
+    @stack('styles')
 </head>
 <body class="hold-transition sidebar-mini layout-fixed">
     @include('backend.components.navbar')

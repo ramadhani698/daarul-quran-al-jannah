@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use App\Models\Stat;
 use App\Http\Requests\StatRequest;
 
@@ -31,17 +32,22 @@ class StatController extends Controller
     /**
      * Store a newly created resource in storage.
      */
-    public function store(StatRequest $request)
+    public function store(AlumniRequest $request)
     {
-        $validated = $request->validated();
+        $data = $request->validated();
 
-        $validated['is_active'] = $request->boolean('is_active');
+        $data['is_active'] = $request->boolean('is_active');
+        $data['urutan'] = (Alumni::where('tipe', $data['tipe'])->max('urutan') ?? 0) + 1;
 
-        Stat::create($validated);
+        if ($request->hasFile('foto')) {
+            $data['foto'] = $request->file('foto')->store('alumni', 'public');
+        }
+
+        Alumni::create($data);
 
         return redirect()
-            ->route('admin.stats.index')
-            ->with('success', 'Statistik Berhasil Ditambahkan');
+            ->route('admin.alumni.index')
+            ->with('success', 'Alumni Berhasil Ditambahkan');
     }
 
     /**
@@ -65,11 +71,11 @@ class StatController extends Controller
      */
     public function update(StatRequest $request, Stat $stat)
     {
-        $validated = $request->validated();
+        $data = $request->validated();
 
-        $validated['is_active'] = $request->boolean('is_active');
+        $data['is_active'] = $request->boolean('is_active');
 
-        $stat->update($validated);
+        $stat->update($data);
 
         return redirect()
             ->route('admin.stats.index')
@@ -90,8 +96,30 @@ class StatController extends Controller
 
     public function updateOrder(Request $request)
     {
-        foreach ($request->order as $position => $id) {
-            Stat::where('id', $id)->update(['order' => $position + 1]);
-        }
+        $request->validate([
+            'order'   => 'required|array',
+            'order.*' => 'integer',
+        ]);
+
+        DB::transaction(function () use ($request) {
+            foreach ($request->order as $index => $id) {
+                Stat::whereKey($id)->update(['order' => $index + 1]);
+            }
+        });
+
+        return response()->json([
+            'message' => 'Urutan statistik berhasil disimpan',
+        ]);
+    }
+
+    public function toggleActive(Stat $stat)
+    {
+        $stat->is_active = ! $stat->is_active;
+        $stat->save();
+
+        return response()->json([
+            'success'   => true,
+            'is_active' => (bool) $stat->is_active,
+        ]);
     }
 }

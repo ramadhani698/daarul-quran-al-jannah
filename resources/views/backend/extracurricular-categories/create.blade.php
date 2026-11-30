@@ -67,22 +67,6 @@
                         @enderror
                     </div>
 
-                    {{-- Urutan --}}
-                    <div class="form-group">
-                        <label>Urutan</label>
-
-                        <input type="number"
-                               name="order"
-                               value="{{ old('order', 0) }}"
-                               class="form-control @error('order') is-invalid @enderror">
-
-                        @error('order')
-                            <div class="invalid-feedback">
-                                {{ $message }}
-                            </div>
-                        @enderror
-                    </div>
-
                 </div>
 
                 <div class="card-footer text-right">

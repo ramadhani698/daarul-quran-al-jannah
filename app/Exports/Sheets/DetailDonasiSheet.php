@@ -11,6 +11,9 @@ use Maatwebsite\Excel\Concerns\WithTitle;
 use PhpOffice\PhpSpreadsheet\Cell\Cell;
 use PhpOffice\PhpSpreadsheet\Cell\DataType;
 use PhpOffice\PhpSpreadsheet\Cell\DefaultValueBinder;
+use Illuminate\Database\Eloquent\Builder as EloquentBuilder;
+use Illuminate\Database\Eloquent\Relations\Relation;
+use Illuminate\Database\Query\Builder as QueryBuilder;
 
 class DetailDonasiSheet extends DefaultValueBinder implements FromQuery, WithCustomValueBinder, WithHeadings, WithMapping, WithTitle
 {
@@ -18,7 +21,7 @@ class DetailDonasiSheet extends DefaultValueBinder implements FromQuery, WithCus
     {
     }
 
-    public function query()
+    public function query(): QueryBuilder|EloquentBuilder|Relation
     {
         return $this->program->donasis()->latest();
     }

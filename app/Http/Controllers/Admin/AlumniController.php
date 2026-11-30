@@ -4,6 +4,8 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
 use App\Models\Alumni;
 use App\Http\Requests\AlumniRequest;
 use Illuminate\Support\Facades\Storage;
@@ -15,15 +17,17 @@ class AlumniController extends Controller
      */
     public function index(Request $request)
     {
-        $query = Alumni::orderBy('tipe')->orderBy('urutan');
+        $isSortable = in_array($request->tipe, ['sebaran', 'kiprah'], true);
 
-        if ($request->filled('tipe')) {
+        $query = Alumni::orderBy('tipe')->orderBy('urutan')->orderBy('id');
+
+        if ($isSortable) {
             $query->where('tipe', $request->tipe);
         }
 
-        $alumnis = $query->paginate(10)->withQueryString();
+        $alumnis = $isSortable ? $query->get() : $query->paginate(10)->withQueryString();
 
-        return view('backend.alumni.index', compact('alumnis'));
+        return view('backend.alumni.index', compact('alumnis', 'isSortable'));
     }
 
     /**
@@ -81,23 +85,26 @@ class AlumniController extends Controller
 
         // Handle upload foto baru
         if ($request->hasFile('foto')) {
-            // Hapus foto lama jika ada
             if ($alumni->foto) {
                 Storage::disk('public')->delete($alumni->foto);
             }
             $data['foto'] = $request->file('foto')->store('alumni', 'public');
         } else {
-            // Tetap pakai foto lama
             unset($data['foto']);
         }
 
         $data['is_active'] = $request->boolean('is_active');
 
+        // Kalau tipe diganti, taruh di urutan paling akhir tipe yang baru
+        if ($data['tipe'] !== $alumni->tipe) {
+            $data['urutan'] = (Alumni::where('tipe', $data['tipe'])->max('urutan') ?? 0) + 1;
+        }
+
         $alumni->update($data);
 
         return redirect()
             ->route('admin.alumni.index')
-            ->with('success', 'Alumni berhasil diperbarui.');
+            ->with('success', 'Alumni Berhasil Diperbarui');
     }
 
     /**
@@ -129,17 +136,27 @@ class AlumniController extends Controller
     }
 
     // Update urutan via SortableJS
-    public function reorder(Request $request)
+    public function updateOrder(Request $request)
     {
         $request->validate([
-            'urutan'   => ['required', 'array'],
-            'urutan.*' => ['integer'],
+            'order'   => 'required|array|min:1',
+            'order.*' => ['integer', 'distinct', Rule::exists((new Alumni)->getTable(), 'id')],
         ]);
 
-        foreach ($request->urutan as $index => $id) {
-            Alumni::where('id', $id)->update(['urutan' => $index + 1]);
+        $ids  = $request->order;
+        $tipe = Alumni::whereIn('id', $ids)->distinct()->pluck('tipe');
+
+        // Pengaman: harus satu tipe & mencakup semua alumni di tipe itu
+        if ($tipe->count() !== 1 || Alumni::where('tipe', $tipe->first())->count() !== count($ids)) {
+            return response()->json(['message' => 'Urutan tidak valid. Muat ulang halaman.'], 422);
         }
 
-        return response()->json(['success' => true]);
+        DB::transaction(function () use ($ids) {
+            foreach ($ids as $index => $id) {
+                Alumni::whereKey($id)->update(['urutan' => $index + 1]);
+            }
+        });
+
+        return response()->json(['message' => 'Urutan alumni berhasil disimpan']);
     }
 }

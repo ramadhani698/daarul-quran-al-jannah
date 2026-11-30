@@ -142,20 +142,6 @@
                     @enderror
                 </div>
 
-                {{-- URUTAN --}}
-                <div class="form-group">
-                    <label>Urutan</label>
-                    <input type="number"
-                           name="urutan"
-                           class="form-control @error('urutan') is-invalid @enderror"
-                           value="{{ old('urutan', $alumni->urutan ?? 0) }}"
-                           min="0">
-                    <small class="text-muted">Angka lebih kecil tampil lebih awal.</small>
-                    @error('urutan')
-                        <span class="invalid-feedback">{{ $message }}</span>
-                    @enderror
-                </div>
-
                 {{-- IS ACTIVE --}}
                 <div class="form-group mb-0">
                     <div class="custom-control custom-switch">

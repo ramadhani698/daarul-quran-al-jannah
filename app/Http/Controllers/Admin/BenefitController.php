@@ -3,8 +3,9 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
 use App\Http\Requests\BenefitRequest;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use App\Models\Benefit;
 use App\Models\BenefitImage;
@@ -40,7 +41,10 @@ class BenefitController extends Controller
      */
     public function store(BenefitRequest $request)
     {
-        Benefit::create($request->validated());
+        $data = $request->validated();
+        $data['order'] = (Benefit::max('order') ?? 0) + 1;
+
+        Benefit::create($data);
 
         return redirect()
             ->route('admin.benefit.index')
@@ -85,5 +89,23 @@ class BenefitController extends Controller
         return redirect()
             ->route('admin.benefit.index')
             ->with('success', 'Benefit Berhasil Dihapus.');
+    }
+
+    public function updateOrder(Request $request)
+    {
+        $request->validate([
+            'order'   => 'required|array',
+            'order.*' => 'integer',
+        ]);
+
+        DB::transaction(function () use ($request) {
+            foreach ($request->order as $index => $id) {
+                Benefit::whereKey($id)->update(['order' => $index + 1]);
+            }
+        });
+
+        return response()->json([
+            'message' => 'Urutan benefit berhasil disimpan',
+        ]);
     }
 }

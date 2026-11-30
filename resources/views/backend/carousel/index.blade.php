@@ -1,6 +1,6 @@
 @extends('backend.layouts')
 
-@section('title', 'Data Carousel')
+@section('title', 'Banner Beranda')
 
 @section('content')
 
@@ -9,13 +9,13 @@
         <div class="container-fluid">
             <div class="row mb-2">
                 <div class="col-sm-6">
-                    <h1>Data Carousel</h1>
+                    <h1>Banner Beranda</h1>
                 </div>
 
                 <div class="col-sm-6 text-right">
                     <a href="{{ route('admin.carousel.create') }}" class="btn btn-primary">
                         <i class="fas fa-plus"></i>
-                        Tambah Carousel
+                        Tambah Banner
                     </a>
                 </div>
             </div>
@@ -41,8 +41,9 @@
 
                 <div class="card-header d-flex justify-content-between align-items-center">
                     <h3 class="card-title mb-0">
-                        List Carousel
+                        Daftar Banner
                     </h3>
+                    <small class="text-muted">Geser baris untuk mengubah urutan tampil</small>
                 </div>
 
                 <div class="card-body p-0">
@@ -52,49 +53,47 @@
 
                             <thead class="thead-light">
                                 <tr>
+                                    <th width="5%" class="text-center"></th>
                                     <th width="5%" class="text-center">No</th>
-                                    <th width="20%">Image</th>
-                                    <th width="15%" class="text-center">Order</th>
+                                    <th width="25%" class="text-center">Gambar</th>
                                     <th width="15%" class="text-center">Status</th>
-                                    <th width="20%" class="text-center">Created At</th>
-                                    <th width="25%" class="text-center">Action</th>
+                                    <th width="20%" class="text-center">Dibuat</th>
+                                    <th width="30%" class="text-center">Aksi</th>
                                 </tr>
                             </thead>
 
-                            <tbody>
+                            <tbody id="sortableCarousel">
 
                                 @forelse ($carousels as $carousel)
 
-                                    <tr>
+                                    <tr data-id="{{ $carousel->id }}">
                                         <td class="text-center align-middle">
+                                            <i class="fas fa-grip-vertical text-muted drag-handle"
+                                               title="Geser untuk mengubah urutan"></i>
+                                        </td>
+
+                                        <td class="text-center align-middle row-number">
                                             {{ $loop->iteration }}
                                         </td>
 
                                         <td class="align-middle text-center">
                                             <img
                                                 src="{{ asset('storage/' . $carousel->image) }}"
-                                                alt="Carousel Image"
+                                                alt="Gambar Banner"
                                                 class="img-fluid rounded shadow-sm"
                                                 style="width: 180px; height: 100px; object-fit: cover;"
                                             >
                                         </td>
 
                                         <td class="text-center align-middle">
-                                            {{ $carousel->order }}
-                                        </td>
-
-                                        <td class="text-center align-middle">
-
-                                            @if ($carousel->is_active)
-                                                <span class="badge badge-success px-3 py-2">
-                                                    Aktif
-                                                </span>
-                                            @else
-                                                <span class="badge badge-danger px-3 py-2">
-                                                    Nonaktif
-                                                </span>
-                                            @endif
-
+                                            <div class="custom-control custom-switch d-inline-block">
+                                                <input type="checkbox"
+                                                    class="custom-control-input toggle-active"
+                                                    id="toggle-{{ $carousel->id }}"
+                                                    data-url="{{ route('admin.carousel.toggle-active', $carousel) }}"
+                                                    {{ $carousel->is_active ? 'checked' : '' }}>
+                                                <label class="custom-control-label" for="toggle-{{ $carousel->id }}"></label>
+                                            </div>
                                         </td>
 
                                         <td class="text-center align-middle">
@@ -104,9 +103,8 @@
                                         <td class="text-center align-middle">
 
                                             <a href="{{ route('admin.carousel.edit', $carousel->id) }}"
-                                               class="btn btn-warning btn-sm">
+                                               class="btn btn-outline-warning btn-sm">
                                                 <i class="fas fa-edit"></i>
-                                                Edit
                                             </a>
 
                                             <form
@@ -119,11 +117,10 @@
 
                                                 <button
                                                     type="submit"
-                                                    class="btn btn-danger btn-sm"
-                                                    onclick="return confirm('Yakin ingin menghapus carousel ini?')"
+                                                    class="btn btn-outline-danger btn-sm"
+                                                    onclick="return confirm('Yakin ingin menghapus banner ini?')"
                                                 >
                                                     <i class="fas fa-trash"></i>
-                                                    Hapus
                                                 </button>
                                             </form>
 
@@ -142,11 +139,11 @@
                                             >
 
                                             <h5 class="font-weight-bold">
-                                                Data Carousel Masih Kosong
+                                                Belum Ada Banner
                                             </h5>
 
                                             <p class="text-muted mb-0">
-                                                Silakan tambahkan carousel baru.
+                                                Silakan tambahkan banner baru.
                                             </p>
 
                                         </td>
@@ -162,3 +159,90 @@
         </div>
     </section>
 @endsection
+
+@push('styles')
+<style>
+    #sortableCarousel .custom-control,
+    #sortableCarousel .custom-control * { cursor: pointer; }
+    #sortableCarousel tr { cursor: grab; }
+    #sortableCarousel .btn { cursor: pointer; }
+    .sortable-chosen,
+    .sortable-drag { cursor: grabbing !important; }
+    .sortable-ghost { opacity: .4; background: #f4f6f9; }
+</style>
+@endpush
+
+@push('scripts')
+{{-- SortableJS untuk drag & drop urutan --}}
+<script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.0/Sortable.min.js"></script>
+<script>
+const tbody = document.getElementById('sortableCarousel');
+
+if (tbody && tbody.querySelector('tr[data-id]')) {
+    Sortable.create(tbody, {
+        animation: 150,
+        ghostClass: 'sortable-ghost',
+        filter: '.btn, form, .custom-control',
+        preventOnFilter: false,
+        onEnd: function () {
+            const rows = [...tbody.querySelectorAll('tr[data-id]')];
+            const ids = rows.map(tr => tr.dataset.id);
+
+            // update nomor urut di layar langsung
+            rows.forEach((tr, i) => {
+                tr.querySelector('.row-number').textContent = i + 1;
+            });
+
+            fetch('{{ route('admin.carousel.update-order') }}', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRF-TOKEN': '{{ csrf_token() }}',
+                    'Accept': 'application/json',
+                },
+                body: JSON.stringify({ order: ids }),
+            })
+            .then(r => {
+                if (!r.ok) throw new Error();
+                return r.json();
+            })
+            .then(d => showToast(d.message, 'success'))
+            .catch(() => showToast('Gagal menyimpan urutan. Coba muat ulang halaman.', 'danger'));
+        },
+    });
+
+    // Saklar aktif/nonaktif
+    document.querySelectorAll('.toggle-active').forEach(function (toggle) {
+        toggle.addEventListener('change', function () {
+            const checkbox = this;
+
+            fetch(checkbox.dataset.url, {
+                method: 'POST',
+                headers: {
+                    'X-CSRF-TOKEN': '{{ csrf_token() }}',
+                    'Accept': 'application/json',
+                },
+            })
+            .then(r => { if (!r.ok) throw new Error(); return r.json(); })
+            .then(d => {
+                if (!d.success) throw new Error();
+                showToast(d.is_active ? 'Banner diaktifkan' : 'Banner dinonaktifkan', 'success');
+            })
+            .catch(() => {
+                checkbox.checked = !checkbox.checked;   // balikin saklar kalau gagal
+                showToast('Gagal mengubah status', 'danger');
+            });
+        });
+    });
+}
+
+function showToast(message, type) {
+    const toast = document.createElement('div');
+    toast.className = 'alert alert-' + type + ' shadow-sm';
+    toast.style.cssText = 'position:fixed;bottom:16px;right:16px;z-index:9999;padding:.5rem 1rem;';
+    toast.textContent = message;
+    document.body.appendChild(toast);
+    setTimeout(() => toast.remove(), 2500);
+}
+</script>
+@endpush
