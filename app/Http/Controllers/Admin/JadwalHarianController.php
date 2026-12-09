@@ -9,6 +9,8 @@ use App\Traits\HandlesReorder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 class JadwalHarianController extends Controller
@@ -105,8 +107,18 @@ class JadwalHarianController extends Controller
      */
     public function updateOrder(Request $request): JsonResponse
     {
-        $this->reorderModels(JadwalHarian::class, $request->input('order', []), 'urutan');
+        $request->validate([
+            'order'   => 'required|array',
+            'order.*' => ['integer', 'distinct', Rule::exists((new JadwalHarian)->getTable(), 'id')],
+        ]);
 
-        return response()->json(['success' => true]);
+        DB::transaction(function () use ($request) {
+            $this->reorderModels(JadwalHarian::class, $request->order, 'urutan');
+        });
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Urutan jadwal berhasil disimpan',
+        ]);
     }
 }

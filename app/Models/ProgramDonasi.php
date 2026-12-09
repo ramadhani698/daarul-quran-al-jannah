@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Str;
+use Illuminate\Support\Facades\Storage;
 
 class ProgramDonasi extends Model
 {
@@ -118,6 +119,15 @@ class ProgramDonasi extends Model
 
             if ($program->donasis()->exists()) {
                 throw new \Exception('Program tidak dapat dimusnahkan permanen karena masih memiliki riwayat donasi yang belum dibersihkan.');
+            }
+        });
+
+        // Hapus file gambar HANYA pas dimusnahkan permanen.
+        // Soft delete sengaja nggak ngehapus gambar, biar pas restore
+        // dari tab Arsip gambarnya masih ada.
+        static::forceDeleted(function ($program) {
+            if ($program->gambar && Storage::disk('public')->exists($program->gambar)) {
+                Storage::disk('public')->delete($program->gambar);
             }
         });
     }

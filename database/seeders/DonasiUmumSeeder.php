@@ -54,15 +54,17 @@ class DonasiUmumSeeder extends Seeder
                 Storage::disk('public')->put($iconPath, file_get_contents($sourcePath));
             }
 
-            $kategori = KategoriDonasi::firstOrCreate(
-                ['slug' => Str::slug($item['nama'])],
-                [
-                    'nama' => $item['nama'],
-                    'icon' => $iconTersedia ? $iconPath : null,
-                    'is_active' => true,
-                    'urutan' => $i,
-                ]
-            );
+            $kategori = KategoriDonasi::withoutEvents(function () use ($item, $iconPath, $iconTersedia, $i) {
+                return KategoriDonasi::firstOrCreate(
+                    ['slug' => Str::slug($item['nama'])],
+                    [
+                        'nama' => $item['nama'],
+                        'icon' => $iconTersedia ? $iconPath : null,
+                        'is_active' => true,
+                        'urutan' => $i,
+                    ]
+                );
+            });
 
             ProgramDonasi::firstOrCreate(
                 ['kategori_donasi_id' => $kategori->id, 'is_umum' => true],

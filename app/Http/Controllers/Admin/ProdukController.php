@@ -13,6 +13,7 @@ use App\Traits\HandlesToggleActive;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
 class ProdukController extends Controller
@@ -33,9 +34,7 @@ class ProdukController extends Controller
      */
     public function index(): View
     {
-        $produks = Produk::orderBy('urutan')
-            ->latest()
-            ->paginate(PaginationConstants::ADMIN_PRODUK);
+        $produks = Produk::orderBy('urutan')->orderBy('id')->get();
 
         return view('backend.produk.index', compact('produks'));
     }
@@ -133,9 +132,24 @@ class ProdukController extends Controller
      */
     public function updateOrder(Request $request): JsonResponse
     {
-        $this->reorderModels(Produk::class, $request->input('order', []), 'urutan');
+        $request->validate([
+            'order'   => ['required', 'array', 'min:1'],
+            'order.*' => ['integer', 'distinct', 'exists:produks,id'],
+        ]);
 
-        return response()->json(['success' => true]);
+        // Pengaman: harus mencakup semua produk, kalau nggak urutannya bisa tabrakan
+        if (count($request->order) !== Produk::count()) {
+            return response()->json(['message' => 'Urutan tidak valid. Muat ulang halaman.'], 422);
+        }
+
+        DB::transaction(function () use ($request) {
+            $this->reorderModels(Produk::class, $request->order, 'urutan');
+        });
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Urutan produk berhasil disimpan',
+        ]);
     }
 
     /**

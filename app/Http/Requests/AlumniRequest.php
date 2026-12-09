@@ -32,8 +32,7 @@ class AlumniRequest extends FormRequest
             'profesi_atau_kampus'=> ['required', 'string', 'max:255'],
             'deskripsi'          => ['nullable', 'string'],
             'hafalan_juz'        => ['required', 'integer', 'min:0', 'max:30'],
-            'foto'               => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:10240'],
-            'urutan'             => ['nullable', 'integer', 'min:0'],
+            'foto'               => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
             'is_active'          => ['nullable', 'boolean'],
         ];
     }

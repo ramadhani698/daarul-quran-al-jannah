@@ -6,6 +6,8 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\CarouselDonasiRequest;
 use App\Models\CarouselDonasi;
 use App\Models\ProgramDonasi;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 
 class CarouselDonasiController extends Controller
@@ -32,9 +34,7 @@ class CarouselDonasiController extends Controller
         $data = $request->validated();
 
         $data['gambar'] = $request->file('gambar')->store('carousel-donasi', 'public');
-        $data['urutan'] = $request->filled('urutan')
-            ? $request->integer('urutan')
-            : (CarouselDonasi::max('urutan') + 1);
+        $data['urutan'] = (CarouselDonasi::max('urutan') ?? 0) + 1;
 
         CarouselDonasi::create($data);
 
@@ -62,10 +62,6 @@ class CarouselDonasiController extends Controller
             unset($data['gambar']); // nggak diganti, pakai gambar lama
         }
 
-        if (!$request->filled('urutan')) {
-            unset($data['urutan']); // kosong, pertahankan urutan lama
-        }
-
         $carousel_donasi->update($data);
 
         return redirect()
@@ -83,18 +79,45 @@ class CarouselDonasiController extends Controller
             ->with('success', 'Banner carousel berhasil dihapus.');
     }
 
-    public function toggle(CarouselDonasi $carousel_donasi)
-    {
-        $carousel_donasi->update(['is_aktif' => !$carousel_donasi->is_aktif]);
-
-        return back()->with('success', 'Status banner diperbarui.');
-    }
-
     // Dropdown program di form: cuma yg aktif & belum diarsip
     private function daftarProgram()
     {
         return ProgramDonasi::where('is_active', true)
             ->orderBy('nama_program')
             ->get(['id', 'nama_program']);
+    }
+
+    public function updateOrder(Request $request)
+    {
+        $request->validate([
+            'order'   => ['required', 'array', 'min:1'],
+            'order.*' => ['integer', 'distinct', 'exists:carousel_donasis,id'],
+        ]);
+
+        // Pengaman: harus mencakup semua banner, kalau nggak urutannya bisa tabrakan
+        if (count($request->order) !== CarouselDonasi::count()) {
+            return response()->json(['message' => 'Urutan tidak valid. Muat ulang halaman.'], 422);
+        }
+
+        DB::transaction(function () use ($request) {
+            foreach ($request->order as $index => $id) {
+                CarouselDonasi::whereKey($id)->update(['urutan' => $index + 1]);
+            }
+        });
+
+        return response()->json([
+            'message' => 'Urutan banner berhasil disimpan',
+        ]);
+    }
+
+    public function toggleActive(CarouselDonasi $carousel_donasi)
+    {
+        $carousel_donasi->is_aktif = ! $carousel_donasi->is_aktif;
+        $carousel_donasi->save();
+
+        return response()->json([
+            'success'  => true,
+            'is_aktif' => (bool) $carousel_donasi->is_aktif,
+        ]);
     }
 }

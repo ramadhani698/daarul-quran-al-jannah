@@ -305,14 +305,14 @@
                             <a href="{{ route('admin.carousel-donasi.index') }}"
                                class="flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-medium
                                       {{ request()->routeIs('admin.carousel-donasi.*') ? 'text-primary-700' : 'text-gray-500 hover:text-gray-700 hover:bg-gray-50' }}">
-                                Carousel Donasi
+                                Banner Donasi
                             </a>
                         </li>
                         <li>
                             <a href="{{ route('admin.kategori-donasi.index') }}"
                                class="flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-medium
                                       {{ request()->routeIs('admin.kategori-donasi.*') ? 'text-primary-700' : 'text-gray-500 hover:text-gray-700 hover:bg-gray-50' }}">
-                                Kategori Donasi
+                                Jenis Donasi
                             </a>
                         </li>
                         <li>
@@ -326,14 +326,14 @@
                             <a href="{{ route('admin.donasi.program') }}"
                                class="flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-medium
                                       {{ request()->routeIs('admin.donasi.program') ? 'text-primary-700' : 'text-gray-500 hover:text-gray-700 hover:bg-gray-50' }}">
-                                Donasi Program
+                                Donasi Per Program
                             </a>
                         </li>
                         <li>
                             <a href="{{ route('admin.donasi.non-program') }}"
                                class="flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-medium
                                       {{ request()->routeIs('admin.donasi.non-program') ? 'text-primary-700' : 'text-gray-500 hover:text-gray-700 hover:bg-gray-50' }}">
-                                Donasi Umum
+                                Donasi Bebas
                             </a>
                         </li>
                     </ul>

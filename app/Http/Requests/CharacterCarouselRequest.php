@@ -29,7 +29,6 @@ class CharacterCarouselRequest extends FormRequest
                 : 'nullable|image|mimes:' . StorageConstants::ALLOWED_IMAGE_MIMES . '|max:' . StorageConstants::MAX_IMAGE_SIZE_KB,
 
             'title' => 'required|string|max:255',
-            'order' => 'required|integer|min:0',
             'is_active' => 'nullable|boolean',
         ];
     }

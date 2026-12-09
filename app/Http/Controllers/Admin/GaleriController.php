@@ -13,6 +13,7 @@ use App\Traits\HandlesToggleActive;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
 class GaleriController extends Controller
@@ -33,9 +34,7 @@ class GaleriController extends Controller
      */
     public function index(): View
     {
-        $galeris = Galeri::orderBy('urutan')
-            ->latest()
-            ->paginate(PaginationConstants::ADMIN_GALERI);
+        $galeris = Galeri::orderBy('urutan')->orderBy('id')->get();
 
         return view('backend.galeri.index', compact('galeris'));
     }
@@ -59,6 +58,8 @@ class GaleriController extends Controller
     public function store(GaleriRequest $request): RedirectResponse
     {
         $data = $request->validated();
+
+        $data['urutan'] = (Galeri::max('urutan') ?? 0) + 1;
 
         if ($request->hasFile('foto')) {
             $data['foto'] = $this->mediaUploadService->replace(null, $request->file('foto'), StorageConstants::PATH_GALERI);
@@ -133,9 +134,24 @@ class GaleriController extends Controller
      */
     public function updateOrder(Request $request): JsonResponse
     {
-        $this->reorderModels(Galeri::class, $request->input('order', []), 'urutan');
+        $request->validate([
+            'order'   => ['required', 'array', 'min:1'],
+            'order.*' => ['integer', 'distinct', 'exists:galeris,id'],
+        ]);
 
-        return response()->json(['success' => true]);
+        // Pengaman: harus mencakup semua foto, kalau nggak urutannya bisa tabrakan
+        if (count($request->order) !== Galeri::count()) {
+            return response()->json(['message' => 'Urutan tidak valid. Muat ulang halaman.'], 422);
+        }
+
+        DB::transaction(function () use ($request) {
+            $this->reorderModels(Galeri::class, $request->order, 'urutan');
+        });
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Urutan galeri berhasil disimpan',
+        ]);
     }
 
     /**

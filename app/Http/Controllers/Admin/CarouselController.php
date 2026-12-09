@@ -12,6 +12,7 @@ use App\Traits\HandlesToggleActive;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
 class CarouselController extends Controller
@@ -57,8 +58,7 @@ class CarouselController extends Controller
         $data = $request->validated();
         $data['image'] = $this->mediaUploadService->replace(null, $request->file('image'), StorageConstants::PATH_CAROUSELS);
 
-        $maxOrder = Carousel::max('order') ?? 0;
-        $data['order'] = $maxOrder + 1;
+        $data['order'] = (Carousel::max('order') ?? 0) + 1;
 
         Carousel::create($data);
 
@@ -96,6 +96,8 @@ class CarouselController extends Controller
             $data['image'] = $this->mediaUploadService->replace($carousel->image, $request->file('image'), StorageConstants::PATH_CAROUSELS);
         }
 
+        $data['is_active'] = $request->boolean('is_active');
+
         $carousel->update($data);
 
         return redirect()->route('admin.carousel.index')
@@ -110,9 +112,19 @@ class CarouselController extends Controller
      */
     public function updateOrder(Request $request): JsonResponse
     {
-        $this->reorderModels(Carousel::class, $request->input('order', $request->input('orders', [])), 'order');
+        $request->validate([
+            'order'   => 'required|array',
+            'order.*' => 'integer',
+        ]);
 
-        return response()->json(['success' => true]);
+        DB::transaction(function () use ($request) {
+            $this->reorderModels(Carousel::class, $request->input('order', []), 'order');
+        });
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Urutan banner berhasil disimpan',
+        ]);
     }
 
     /**

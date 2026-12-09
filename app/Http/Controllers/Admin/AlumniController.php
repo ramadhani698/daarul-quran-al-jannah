@@ -13,6 +13,8 @@ use App\Traits\HandlesToggleActive;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 class AlumniController extends Controller
@@ -34,7 +36,9 @@ class AlumniController extends Controller
      */
     public function index(Request $request): View
     {
-        $query = Alumni::latest();
+        $isSortable = in_array($request->tipe, [AlumniConstants::TIPE_SEBARAN, AlumniConstants::TIPE_KIPRAH], true);
+
+        $query = Alumni::orderBy('tipe')->orderBy('urutan')->orderBy('id');
 
         if ($request->filled('q')) {
             $query->where(function ($q) use ($request) {
@@ -43,11 +47,13 @@ class AlumniController extends Controller
             });
         }
 
-        if ($request->filled('tipe')) {
+        if ($isSortable) {
             $query->where('tipe', $request->tipe);
         }
 
-        $alumnis = $query->paginate(PaginationConstants::ADMIN_ALUMNI)->withQueryString();
+        $alumnis = ($isSortable && ! $request->filled('q'))
+            ? $query->get()
+            : $query->paginate(PaginationConstants::ADMIN_ALUMNI)->withQueryString();
 
         $stats = [
             'total'   => Alumni::count(),
@@ -55,7 +61,7 @@ class AlumniController extends Controller
             'kiprah'  => Alumni::where('tipe', AlumniConstants::TIPE_KIPRAH)->count(),
         ];
 
-        return view('backend.alumni.index', compact('alumnis', 'stats'));
+        return view('backend.alumni.index', compact('alumnis', 'stats', 'isSortable'));
     }
 
     /**
@@ -129,6 +135,11 @@ class AlumniController extends Controller
 
         $data['is_active'] = $request->boolean('is_active');
 
+        // Kalau tipe diganti, taruh di urutan paling akhir tipe yang baru
+        if ($data['tipe'] !== $alumni->tipe) {
+            $data['urutan'] = (Alumni::where('tipe', $data['tipe'])->max('urutan') ?? 0) + 1;
+        }
+
         $alumni->update($data);
 
         return redirect()
@@ -160,5 +171,30 @@ class AlumniController extends Controller
     public function toggleActive(Alumni $alumni): JsonResponse
     {
         return $this->toggleActiveStatus($alumni, 'is_active');
+    }
+
+    // Update urutan via SortableJS
+    public function updateOrder(Request $request): JsonResponse
+    {
+        $request->validate([
+            'order'   => 'required|array|min:1',
+            'order.*' => ['integer', 'distinct', Rule::exists((new Alumni)->getTable(), 'id')],
+        ]);
+
+        $ids  = $request->order;
+        $tipe = Alumni::whereIn('id', $ids)->distinct()->pluck('tipe');
+
+        // Pengaman: harus satu tipe & mencakup semua alumni di tipe itu
+        if ($tipe->count() !== 1 || Alumni::where('tipe', $tipe->first())->count() !== count($ids)) {
+            return response()->json(['message' => 'Urutan tidak valid. Muat ulang halaman.'], 422);
+        }
+
+        DB::transaction(function () use ($ids) {
+            foreach ($ids as $index => $id) {
+                Alumni::whereKey($id)->update(['urutan' => $index + 1]);
+            }
+        });
+
+        return response()->json(['message' => 'Urutan alumni berhasil disimpan']);
     }
 }

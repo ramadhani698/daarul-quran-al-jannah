@@ -855,6 +855,9 @@ body {
 
 .news-content {
   padding: 1.5rem;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
 }
 
 .news-date {
@@ -867,11 +870,21 @@ body {
   font-size: 1.4rem;
   margin-bottom: 0.8rem;
   color: var(--primary-color);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
 
 .news-excerpt {
   color: #666;
   margin-bottom: 1rem;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
 
 .read-more {
@@ -883,6 +896,8 @@ body {
   text-decoration: none;
   font-weight: 500;
   transition: background-color 0.3s ease;
+  margin-top: auto;
+  align-self: flex-end;
 }
 
 .read-more:hover {

@@ -37,7 +37,6 @@ class KategoriDonasiRequest extends FormRequest
                 'max:512',
             ],
             'is_active' => ['nullable', 'boolean'],
-            'urutan' => ['nullable', 'integer', 'min:0'],
         ];
     }
 

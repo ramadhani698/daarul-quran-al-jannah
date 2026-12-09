@@ -10,6 +10,7 @@ use App\Traits\HandlesToggleActive;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
 class StatController extends Controller
@@ -84,7 +85,7 @@ class StatController extends Controller
 
         $stat->update([
             ...$data,
-            'is_active' => $request->boolean('is_active', true),
+            'is_active' => $request->boolean('is_active'),
         ]);
 
         return redirect()->route('admin.stats.index')
@@ -113,7 +114,14 @@ class StatController extends Controller
      */
     public function updateOrder(Request $request): JsonResponse
     {
-        $this->reorderModels(Stat::class, $request->input('order', []), 'order');
+        $request->validate([
+            'order'   => 'required|array',
+            'order.*' => 'integer',
+        ]);
+
+        DB::transaction(function () use ($request) {
+            $this->reorderModels(Stat::class, $request->order, 'order');
+        });
 
         return response()->json([
             'success' => true,

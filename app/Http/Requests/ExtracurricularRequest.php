@@ -29,7 +29,6 @@ class ExtracurricularRequest extends FormRequest
             'short_description' => 'required|string|max:500',
             'description' => 'required|string',
             'is_active' => 'nullable|boolean',
-            'order' => 'nullable|integer|min:0',
         ];
     }
 }

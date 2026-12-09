@@ -31,11 +31,35 @@ class KategoriDonasi extends Model
             }
         });
 
+        // Tiap kategori baru otomatis punya program umum (wadah CTA)
+        static::created(function ($kategori) {
+            $kategori->programs()->create([
+                'nama_program'  => $kategori->nama,
+                'deskripsi'     => 'Program donasi umum untuk kategori ' . $kategori->nama . '.',
+                'tanggal_mulai' => now()->toDateString(),
+                'is_umum'       => true,
+                'is_active'     => true,
+            ]);
+        });
+
         static::deleting(function ($kategori) {
-            // withTrashed() penting: program yang sudah soft-deleted tetap dihitung,
-            // karena datanya secara fisik masih ada dan masih terhubung FK ke kategori ini.
-            if ($kategori->programs()->withTrashed()->exists()) {
+            $programs = $kategori->programs()->withTrashed();
+
+            // Program non-umum (termasuk yang soft-deleted) tetap memblok
+            if ((clone $programs)->where('is_umum', false)->exists()) {
                 throw new \Exception('Kategori tidak dapat dihapus karena masih memiliki program donasi (termasuk yang sudah dihapus/nonaktif).');
+            }
+
+            $umum = (clone $programs)->where('is_umum', true)->first();
+
+            if ($umum) {
+                if ($umum->donasis()->exists()) {
+                    throw new \Exception('Kategori tidak dapat dihapus karena program umumnya sudah memiliki riwayat donasi.');
+                }
+
+                // Lepas flag dulu biar lolos guard force delete di ProgramDonasi
+                $umum->update(['is_umum' => false]);
+                $umum->forceDelete();
             }
         });
     }

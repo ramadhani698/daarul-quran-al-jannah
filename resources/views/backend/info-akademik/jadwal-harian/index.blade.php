@@ -80,7 +80,7 @@
                 const order = [...jadwalSortable.querySelectorAll('tr[data-id]')]
                     .map(row => row.dataset.id);
 
-                fetch('{{ route('admin.info-akademik.jadwal-harian.order') }}', {
+                fetch('{{ route('admin.info-akademik.jadwal-harian.update-order') }}', {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json',

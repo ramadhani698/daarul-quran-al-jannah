@@ -105,7 +105,7 @@
                                 </form>
                             @else
                                 <a href="{{ route('admin.program-donasi.edit', $program) }}"
-                                   class="btn btn-sm btn-outline-secondary">
+                                   class="btn btn-sm btn-outline-warning">
                                     <i class="fas fa-pencil-alt"></i>
                                 </a>
 

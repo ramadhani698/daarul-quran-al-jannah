@@ -20,7 +20,7 @@ class CuriculumSectionController extends Controller
     public function index()
     {
         $section = CuriculumSection::first();
-        $items = CuriculumItem::all();
+        $items = CuriculumItem::orderBy('order')->get();
         return view('backend.curiculum.index', compact('section', 'items'));
     }
 

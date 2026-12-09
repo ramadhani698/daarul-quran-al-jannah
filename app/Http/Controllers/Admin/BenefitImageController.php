@@ -12,6 +12,8 @@ use Illuminate\View\View;
 
 class BenefitImageController extends Controller
 {
+    private const POSITIONS = ['left', 'center', 'right'];
+
     /**
      * @param MediaUploadService $mediaUploadService
      */
@@ -28,7 +30,7 @@ class BenefitImageController extends Controller
     {
         $images = BenefitImage::all()->keyBy('position');
 
-        return view('backend.benefit-image.create', compact('images'));
+        return view('backend.benefit-image.manage', compact('images'));
     }
 
     /**
@@ -39,13 +41,13 @@ class BenefitImageController extends Controller
      */
     public function storeOrUpdate(BenefitImageRequest $request): RedirectResponse
     {
-        $positions = [
-            'left'   => $request->file('left_image'),
-            'center' => $request->file('center_image'),
-            'right'  => $request->file('right_image'),
-        ];
+        if (! $request->hasFile('left_image') && ! $request->hasFile('center_image') && ! $request->hasFile('right_image')) {
+            return back()->with('error', 'Belum ada gambar yang dipilih.');
+        }
 
-        foreach ($positions as $position => $file) {
+        foreach (self::POSITIONS as $position) {
+            $file = $request->file($position . '_image');
+
             if (! $file) {
                 continue;
             }

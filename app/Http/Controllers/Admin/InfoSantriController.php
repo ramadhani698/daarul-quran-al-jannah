@@ -26,7 +26,7 @@ class InfoSantriController extends Controller
      */
     public function index(): View
     {
-        $infoSantri = InfoSantri::orderBy('urutan')->get();
+        $infoSantri = InfoSantri::orderBy('tahun', 'desc')->orderBy('urutan', 'desc')->get();
         return view('backend.info-santri.index', compact('infoSantri'));
     }
 
