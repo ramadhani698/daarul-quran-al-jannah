@@ -378,10 +378,6 @@ Route::middleware('auth')
         Route::post('/visitors/reset', [VisitorController::class, 'reset'])->name('visitors.reset');
 
         // Halaman Rahasia Artisan Command
-        Route::get('/system/artisan-terminal', [ArtisanRunnerController::class, 'index'])->name('artisan.index');
-        Route::post('/system/artisan-terminal/run', [ArtisanRunnerController::class, 'run'])->name('artisan.run');
-
-        // Halaman Rahasia Artisan Command
         Route::post('/system/artisan-terminal/verify', [ArtisanRunnerController::class, 'verifySecret'])
             ->middleware('throttle:5,1')
             ->name('artisan.verify');
