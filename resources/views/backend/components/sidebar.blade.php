@@ -1,9 +1,12 @@
 <aside class="main-sidebar sidebar-dark-primary elevation-4">
 
-    <a href="{{ route('dashboard') }}" class="brand-link text-center">
-        <span class="brand-text font-weight-light">
-            <i class="fas fa-mosque"></i>
-            Dashboard Admin
+    <a href="{{ route('dashboard') }}" class="brand-link dq-brand">
+        <span class="dq-brand__logo">
+            <img src="{{ asset('images/logo2.png') }}" alt="Logo" onerror="this.style.display='none'">
+        </span>
+        <span class="brand-text dq-brand__text">
+            <strong>Daarul Qur'an Al-Jannah</strong>
+            <small>Dashboard Admin</small>
         </span>
     </a>
 
@@ -39,8 +42,8 @@
                         <i class="nav-icon fas fa-home"></i>
 
                         <p>
-                            Home
-                            <i class="right fas fa-angle-left"></i>
+                            Beranda
+                            <i class="right fas fa-angle-right"></i>
                         </p>
 
                     </a>
@@ -72,7 +75,7 @@
                             }}">
 
                                 <i class="far fa-circle nav-icon"></i>
-                                <p>Benefit</p>
+                                <p>Keunggulan Pesantren</p>
 
                             </a>
 
@@ -97,8 +100,8 @@
                             <a href="#" class="nav-link {{ request()->routeIs('admin.extracurriculars.*') || request()->routeIs('admin.extracurricular-categories.*') ? 'active' : '' }}">
                                 <i class="nav-icon fas fa-running"></i>
                                 <p>
-                                    Ekskul
-                                    <i class="right fas fa-angle-left"></i>
+                                    Daftar Ektrakurikuler
+                                    <i class="right fas fa-angle-right"></i>
                                 </p>
                             </a>
 
@@ -143,7 +146,7 @@
                             class="nav-link {{ request()->routeIs('admin.stats.*') ? 'active' : '' }}">
 
                                 <i class="far fa-circle nav-icon"></i>
-                                <p>Statistik</p>
+                                <p>Angka Capaian</p>
 
                             </a>
 
@@ -183,7 +186,7 @@
 
                         <p>
                             Profil
-                            <i class="right fas fa-angle-left"></i>
+                            <i class="right fas fa-angle-right"></i>
                         </p>
                     </a>
 
@@ -214,8 +217,8 @@
                     <a href="#" class="nav-link {{ $newsMenu ? 'active' : '' }}">
                         <i class="nav-icon fas fa-newspaper"></i>
                         <p>
-                            News
-                            <i class="right fas fa-angle-left"></i>
+                            Berita & Informasi
+                            <i class="right fas fa-angle-right"></i>
                         </p>
                     </a>
 
@@ -313,7 +316,7 @@
 
                         <p>
                             Donasi
-                            <i class="right fas fa-angle-left"></i>
+                            <i class="right fas fa-angle-right"></i>
                         </p>
                     </a>
 
@@ -360,11 +363,22 @@
                             class="nav-link {{ request()->routeIs('admin.donasi.non-program') ? 'active' : '' }}">
 
                                 <i class="far fa-circle nav-icon"></i>
-                                <p>Donasi Bebas</p>
+                                <p>Donasi Umum</p>
                             </a>
                         </li>
 
                     </ul>
+                </li>
+
+                <!-- ================= PENGUNJUNG WEB ================= -->
+                <li class="nav-item">
+                    <a href="{{ route('admin.visitors.index') }}"
+                    class="nav-link {{ request()->routeIs('admin.visitors.*') ? 'active' : '' }}">
+                        <i class="nav-icon fas fa-chart-line"></i>
+                        <p>
+                            Statistik Pengunjung
+                        </p>
+                    </a>
                 </li>
 
             </ul>
@@ -372,4 +386,140 @@
 
     </div>
 
+    <!-- ================= VERSION DI POJOK KIRI BAWAH SIDEBAR ================= -->
+    <div class="sidebar-version-box">
+        <span id="easterEggTrigger" class="version-trigger" title="Developer Access">
+            <i class="fas fa-code-branch mr-1 text-warning"></i> Version <b>1.1.0</b>
+        </span>
+        <span class="system-code">DQ-SYS</span>
+    </div>
+
 </aside>
+
+<style>
+    /* Saat sub-menu terbuka, putar panah > 90 derajat ke bawah */
+    .nav-sidebar .menu-open > .nav-link i.right,
+    .nav-sidebar .menu-is-opening > .nav-link i.right {
+        transform: rotate(90deg) !important;
+        transition: transform 0.25s ease;
+    }
+
+    .sidebar-version-box {
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        z-index: 100;
+        height: 38px;
+        padding: 8px 16px;
+        border-top: 1px solid rgba(244, 196, 48, 0.22); /* Garis emas tipis khas Daqu */
+        background: rgba(40, 5, 8, 0.95); /* Maroon gelap pekat */
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+
+    /* Beri ruang di menu terbawah agar tidak tertutup */
+    .dq-admin .main-sidebar .sidebar {
+        padding-bottom: 45px !important;
+    }
+
+    .version-trigger {
+        cursor: pointer;
+        user-select: none;
+        font-size: 11px;
+        color: rgba(253, 249, 240, 0.65);
+        transition: all 0.2s ease;
+    }
+    .version-trigger:hover {
+        color: #f4c430; /* Emas pas dihover */
+    }
+    .system-code {
+        font-size: 10px;
+        color: rgba(253, 249, 240, 0.3);
+        letter-spacing: 0.5px;
+    }
+
+    /* Saat sub-menu terbuka, putar panah > 90 derajat ke bawah */
+    .nav-sidebar .menu-open > .nav-link i.right,
+    .nav-sidebar .menu-is-opening > .nav-link i.right {
+        transform: rotate(90deg) !important;
+        transition: transform 0.25s ease;
+    }
+</style>
+
+{{-- Script Klik 5x & Pop-up Sandi --}}
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const trigger = document.getElementById('easterEggTrigger');
+    if (trigger) {
+        let count = 0;
+        let timer = null;
+
+        trigger.addEventListener('click', function () {
+            count++;
+            clearTimeout(timer);
+
+            timer = setTimeout(() => {
+                count = 0;
+            }, 2500);
+
+            if (count >= 5) {
+                count = 0;
+
+                Swal.fire({
+                    title: '🔒 Developer Access',
+                    text: 'Masukkan sandi pengembang untuk membuka System Maintenance:',
+                    input: 'password',
+                    inputPlaceholder: 'Ketik sandi rahasia...',
+                    showCancelButton: true,
+                    confirmButtonText: 'Verifikasi & Buka',
+                    cancelButtonText: 'Batal',
+                    buttonsStyling: false,
+                    customClass: {
+                        confirmButton: 'btn btn-primary px-4 py-2 font-weight-bold mr-2',
+                        cancelButton: 'btn btn-secondary px-4 py-2 font-weight-bold'
+                    },
+                    preConfirm: (secret) => {
+                        if (!secret) {
+                            Swal.showValidationMessage('Sandi tidak boleh kosong!');
+                            return false;
+                        }
+
+                        return fetch("{{ route('admin.artisan.verify') }}", {
+                            method: "POST",
+                            headers: {
+                                "Content-Type": "application/json",
+                                "X-CSRF-TOKEN": "{{ csrf_token() }}"
+                            },
+                            body: JSON.stringify({ secret: secret })
+                        })
+                        .then(response => {
+                            if (!response.ok) {
+                                return response.json().then(err => { throw new Error(err.message || 'Sandi salah!'); });
+                            }
+                            return response.json();
+                        })
+                        .catch(error => {
+                            Swal.showValidationMessage(error.message);
+                        });
+                    }
+                }).then((result) => {
+                    if (result.isConfirmed && result.value && result.value.success) {
+                        Swal.fire({
+                            icon: 'success',
+                            title: 'Sandi Cocok!',
+                            text: 'Membuka System Maintenance Utility...',
+                            showConfirmButton: false,
+                            timer: 1000
+                        }).then(() => {
+                            window.location.href = result.value.redirect;
+                        });
+                    }
+                });
+            }
+        });
+    }
+});
+</script>

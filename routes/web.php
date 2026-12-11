@@ -46,6 +46,9 @@ use App\Http\Controllers\Admin\ProgramDonasiController;
 use App\Http\Controllers\Admin\VerifikasiDonasiController;
 use App\Http\Controllers\DonasiController;
 use App\Http\Controllers\Admin\CarouselDonasiController;
+use App\Http\Controllers\Admin\VisitorController;
+use App\Http\Controllers\Admin\ArtisanRunnerController;
+use App\Http\Controllers\Auth\GoogleAuthController;
 
 
 
@@ -370,7 +373,24 @@ Route::middleware('auth')
             ->except('show')
             ->parameters(['carousel-donasi' => 'carousel_donasi']);
 
+        // Menu Statistik Pengunjung
+        Route::get('/visitors', [VisitorController::class, 'index'])->name('visitors.index');
+        Route::post('/visitors/reset', [VisitorController::class, 'reset'])->name('visitors.reset');
+
+        // Halaman Rahasia Artisan Command
+        Route::get('/system/artisan-terminal', [ArtisanRunnerController::class, 'index'])->name('artisan.index');
+        Route::post('/system/artisan-terminal/run', [ArtisanRunnerController::class, 'run'])->name('artisan.run');
+
+        // Halaman Rahasia Artisan Command
+        Route::post('/system/artisan-terminal/verify', [ArtisanRunnerController::class, 'verifySecret'])->name('artisan.verify');
+        Route::get('/system/artisan-terminal', [ArtisanRunnerController::class, 'index'])->name('artisan.index');
+        Route::post('/system/artisan-terminal/run', [ArtisanRunnerController::class, 'run'])->name('artisan.run');
+
 });
+
+// Route Login Google
+Route::get('/auth/google', [GoogleAuthController::class, 'redirectToGoogle'])->name('auth.google');
+Route::get('/auth/google/callback', [GoogleAuthController::class, 'handleGoogleCallback'])->name('auth.google.callback');
 
 Route::get('/dashboard', [DashboardController::class, 'index'])
     ->middleware(['auth', 'verified'])

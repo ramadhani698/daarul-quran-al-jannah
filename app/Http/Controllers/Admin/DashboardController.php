@@ -15,6 +15,7 @@ use App\Models\Galeri;
 use App\Models\Produk;
 use App\Models\Donasi;
 use App\Models\ProgramDonasi;
+use App\Models\Visitor;
 use Illuminate\Support\Facades\DB;
 use App\Services\GoogleSheetService;
 use Carbon\Carbon;
@@ -144,9 +145,49 @@ class DashboardController extends Controller
             'data'   => $perKategori->values()->map(fn ($v) => (int) $v),
         ];
 
+        // ================= STATISTIK PENGUNJUNG =================
+        $hariIni = $now->toDateString();
+        $bulanIni = $now->month;
+        $tahunIni = $now->year;
+
+        $visitorStats = [
+            'total_pageviews'  => Visitor::count(),
+            'today_pageviews'  => Visitor::whereDate('created_at', $hariIni)->count(),
+            'today_uniques'    => Visitor::whereDate('created_at', $hariIni)->distinct('session_id')->count('session_id'),
+            'month_uniques'    => Visitor::whereMonth('created_at', $bulanIni)->whereYear('created_at', $tahunIni)->distinct('session_id')->count('session_id'),
+            'mobile_count'     => Visitor::where('device', 'mobile')->count(),
+            'desktop_count'    => Visitor::where('device', 'desktop')->count(),
+        ];
+
+        // Top 5 Halaman Terpopuler
+        $topPages = Visitor::select('url', DB::raw('count(*) as total'))
+            ->groupBy('url')
+            ->orderByDesc('total')
+            ->limit(5)
+            ->get();
+
+        // Top 5 Sumber Kunjungan (Referrer)
+        $topReferers = Visitor::whereNotNull('referer')
+            ->select('referer', DB::raw('count(*) as total'))
+            ->groupBy('referer')
+            ->orderByDesc('total')
+            ->limit(5)
+            ->get();
+
+        // Grafik Kunjungan 7 Hari Terakhir
+        $chartPengunjung = ['labels' => [], 'data' => []];
+        for ($i = 6; $i >= 0; $i--) {
+            $tgl = $now->copy()->subDays($i);
+            $chartPengunjung['labels'][] = $tgl->translatedFormat('d M');
+            $chartPengunjung['data'][]   = Visitor::whereDate('created_at', $tgl->toDateString())
+                ->distinct('session_id')
+                ->count('session_id');
+        }
+
         return view('backend.dashboard', compact(
             'pendaftarStats', 'pendaftarError', 'stats',
-            'donasiStats', 'chartBulan', 'chartKategori'
+            'donasiStats', 'chartBulan', 'chartKategori',
+            'visitorStats', 'topPages', 'topReferers', 'chartPengunjung' // <-- Tambahkan ini
         ));
     }
 

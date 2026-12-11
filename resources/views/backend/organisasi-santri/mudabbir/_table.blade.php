@@ -1,56 +1,36 @@
-<div class="d-flex justify-content-end mb-3">
+<div class="org-toolbar">
+    <p>Daftar mudabbir, dikelompokkan per kamar.</p>
     <a href="{{ route('admin.organisasi-santri.mudabbir.create') }}" class="btn btn-primary btn-sm">
-        <i class="fas fa-plus"></i> Tambah Mudabbir
+        <i class="fas fa-plus mr-1"></i> Tambah Mudabbir
     </a>
 </div>
 
-<div class="table-responsive">
-    <table class="table table-bordered table-hover">
-        <thead>
-            <tr>
-                <th style="width:50px">#</th>
-                <th>Kamar</th>
-                <th>Nama</th>
-                <th style="width:80px">Urutan</th>
-                <th style="width:90px">Status</th>
-                <th style="width:140px">Aksi</th>
-            </tr>
-        </thead>
-        <tbody>
-            @php $no = 1; @endphp
-            @forelse($mudabbir as $kamar => $items)
-                @foreach($items as $item)
-                <tr>
-                    <td>{{ $no++ }}</td>
-                    <td><span class="badge badge-light border">{{ $kamar }}</span></td>
-                    <td>{{ $item->nama }}</td>
-                    <td>{{ $item->urutan }}</td>
-                    <td>
-                        <span class="badge {{ $item->aktif ? 'badge-success' : 'badge-secondary' }}">
-                            {{ $item->aktif ? 'Aktif' : 'Nonaktif' }}
-                        </span>
-                    </td>
-                    <td>
-                        <a href="{{ route('admin.organisasi-santri.mudabbir.edit', $item) }}"
-                           class="btn btn-sm btn-outline-warning">
-                            <i class="fas fa-edit"></i>
-                        </a>
-                        <form action="{{ route('admin.organisasi-santri.mudabbir.destroy', $item) }}"
-                              method="POST" class="d-inline"
-                              onsubmit="return confirm('Hapus mudabbir ini?')">
-                            @csrf @method('DELETE')
-                            <button class="btn btn-sm btn-outline-danger">
-                                <i class="fas fa-trash"></i>
-                            </button>
-                        </form>
-                    </td>
-                </tr>
+@if (count($mudabbir) === 0)
+    <div class="org-empty">
+        <div class="org-empty__icon"><i class="fas fa-user-tie"></i></div>
+        <p>Belum ada data mudabbir.</p>
+    </div>
+@else
+    @foreach ($mudabbir as $kamar => $items)
+        <section class="org-group">
+            <header class="org-group__head">
+                <h3>{{ $kamar }}</h3>
+                <span class="org-group__count">{{ count($items) }} orang</span>
+            </header>
+
+            <div class="org-grid">
+                @foreach ($items as $item)
+                    @include('backend.organisasi-santri._card', [
+                        'label'     => 'Mudabbir',
+                        'nama'      => $item->nama,
+                        'aktif'     => $item->aktif,
+                        'urutan'    => $item->urutan,
+                        'editUrl'   => route('admin.organisasi-santri.mudabbir.edit', $item),
+                        'deleteUrl' => route('admin.organisasi-santri.mudabbir.destroy', $item),
+                        'confirm'   => 'Hapus mudabbir ini?',
+                    ])
                 @endforeach
-            @empty
-            <tr>
-                <td colspan="6" class="text-center text-muted py-3">Belum ada data</td>
-            </tr>
-            @endforelse
-        </tbody>
-    </table>
-</div>
+            </div>
+        </section>
+    @endforeach
+@endif
