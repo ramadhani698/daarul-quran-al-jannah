@@ -12,22 +12,24 @@ class ArtisanRunnerController extends Controller
     // Verifikasi sandi sebelum masuk
     public function verifySecret(Request $request)
     {
-        $inputSecret = $request->input('secret');
-        $validSecret = env('ARTISAN_RUNNER_SECRET', 'daqudeveloper2026');
+        $request->validate([
+            'secret' => ['required', 'digits:6'],
+        ]);
 
-        if ($inputSecret === $validSecret) {
-            // Beri izin akses selama sesi login ini
+        $validSecret = (string) config('app.artisan_secret');
+
+        if ($validSecret !== '' && hash_equals($validSecret, (string) $request->input('secret'))) {
             session(['artisan_runner_unlocked' => true]);
 
             return response()->json([
                 'success'  => true,
-                'redirect' => route('admin.artisan.index')
+                'redirect' => route('admin.artisan.index'),
             ]);
         }
 
         return response()->json([
             'success' => false,
-            'message' => 'Sandi developer salah! Akses ditolak.'
+            'message' => 'Kode otorisasi salah.',
         ], 403);
     }
 

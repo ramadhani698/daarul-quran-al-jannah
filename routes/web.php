@@ -382,7 +382,9 @@ Route::middleware('auth')
         Route::post('/system/artisan-terminal/run', [ArtisanRunnerController::class, 'run'])->name('artisan.run');
 
         // Halaman Rahasia Artisan Command
-        Route::post('/system/artisan-terminal/verify', [ArtisanRunnerController::class, 'verifySecret'])->name('artisan.verify');
+        Route::post('/system/artisan-terminal/verify', [ArtisanRunnerController::class, 'verifySecret'])
+            ->middleware('throttle:5,1')
+            ->name('artisan.verify');
         Route::get('/system/artisan-terminal', [ArtisanRunnerController::class, 'index'])->name('artisan.index');
         Route::post('/system/artisan-terminal/run', [ArtisanRunnerController::class, 'run'])->name('artisan.run');
 
